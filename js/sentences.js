@@ -136,6 +136,7 @@ const Sent = (() => {
       <div class="tl-pic" id="pic"></div><div class="bottom"><div class="card sn-card ${ar ? 'rtl sn-ar' : ''} snm-${mode}" id="cd"></div></div>`, 'sn-scr');
     App.tap($('#back', el), () => App.Nav.back());
     const cd = $('#cd', el);
+    const jrHere = !!opt.lesson && typeof Journey !== 'undefined' && Journey.isAct('n', list[0].id, lang);   // this sentence is a step of the journey
     const nextR = opt.lesson ? (() => { const rs = inG(list[0].g); return rs[rs.indexOf(list[0]) + 1]; })() : null;
     // the card for one state of a sentence. s: { ks (questions in order), at, filled, sel (box mode), final }
     function html(r, s) {
@@ -146,6 +147,7 @@ const Sent = (() => {
         return `<div class="sn-box ${st} ${b === s.just ? 'just' : ''}" data-k="${b}" style="--c:${COL[b][0]};--l:${COL[b][1]};--d:${COL[b][2]}">${tag}<b class="${A}">${lbl(r, b, lang)}</b><span class="${A}">${!has ? '—' : f ? val(r, lang)[b] : '?'}</span></div>`; }).join('');
       const bx = !s.final && mode === 'box' ? 'bx' : '';   // on a small phone the boxes already show the sentence, so the line waits for the end
       const nextBtn = !opt.lesson ? `<button class="btn green" id="nx"><span class="bl"><b>Next picture</b></span><span class="ni">${App.ICON.next}</span></button>`
+        : jrHere ? `<button class="btn green" id="nx"><span class="bl"><b>Next step</b><small class="ur">اگلا قدم</small></span><span class="ni">${App.ICON.next}</span></button>`
         : nextR ? `<button class="btn green" id="nx"><span class="bl"><b>Next sentence</b></span><span class="ni">${App.ICON.next}</span></button>` : `<button class="btn green" id="nx"><span class="bl"><b>Done ✓</b></span></button>`;
       return `${r.bn ? `<div class="sn-you">${r.bn}</div>` : ''}
         ${mode === 'box' ? `<div class="sn-boxes ${boxKeys(r, lang).length === 5 ? 'b5' : ''}">${boxes()}</div>` : `<div class="sn-dots">${s.ks.map((_, i) => `<span class="${s.final || i < s.at ? 'd' : i === s.at ? 'c' : ''}"></span>`).join('')}</div>`}
@@ -178,6 +180,7 @@ const Sent = (() => {
           App.tap($('#wr', cd), () => writePad(r, lang, draw));
           const go = () => { if (!el.isConnected) return;
             if (!opt.lesson) { ri++; return round(); }
+            if (jrHere) return Journey.next();   // 🗺️ the journey's next step (2 Dec)
             if (nextR) App.Nav.swap(() => lesson(nextR.id, lang), 'snles'); else App.Nav.back();
           };
           // 🗣️ Say it (25 Nov, js/speak.js): he reads the finished sentence out loud before the next one
@@ -204,7 +207,7 @@ const Sent = (() => {
     function done(r, m) {   // a sentence from the path: stars like the word lessons (3 with no mistakes, 2 with one or two, else 1)
       const st = m === 0 ? 3 : m <= 2 ? 2 : 1, old = LD()[lang][r.id] || 0;
       if (st > old) { LD()[lang][r.id] = st; App.addStars(st - old); }
-      App.save();
+      App.save(); App.jrEnd('n', r.id, null, lang);
     }
     function over() {
       if (!el.isConnected) return;
@@ -213,6 +216,7 @@ const Sent = (() => {
         <div class="row" style="margin-top:12px"><button class="btn white" id="ag"><b>🔁 Again</b></button><button class="btn snbtn" id="bk"><b>✏️ Sentences</b></button></div>`);
       App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => game(mode, lang), 'sgame2'); });
       App.tap($('#bk', m), () => { App.closeModal(); App.Nav.back(); });
+      App.jrEnd('ng', mode, m, lang);   // 🗺️ the journey (2 Dec)
     }
     round();
   }

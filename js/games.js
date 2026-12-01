@@ -30,7 +30,9 @@ const Games = (() => {
     { id: 'bridge', en: 'Same in Arabic!', ur: '', emoji: '🔗', c: ['#E6F4E1', '#3E8E2F', '#173B11'], open: () => enLearned().length >= 2 && bridgeSets().length > 0 }
   ];
   const BY = {}; LIST.forEach(g => BY[g.id] = g);
-  const pool = () => App.learnedWords().filter(w => !w.parts); // Level 2 sentences are too long for these games
+  // Level 2 sentences are too long for these games. 🗺️ A word game opened by the journey (2 Dec) uses the words of its level and the one before.
+  const pool = () => { const all = App.learnedWords().filter(w => !w.parts), f = typeof Journey !== 'undefined' ? Journey.focus() : null;
+    if (f) { const fw = all.filter(w => f.has(w.id)); if (fw.length >= 4) return fw; } return all; };
   // Sentences for Build the sentence. They don't have to be from the Quran (the parent, 16 Nov: "I only need that kid learn Arabic"):
   // Level 2 sentences, where-word sentences, Say-it sentences, everyday phrases and the everyday sentence bank (SENTS), once their words are learned
   const strip = s => String(s || '').replace(/[\[\]]/g, '');
@@ -679,5 +681,5 @@ const Games = (() => {
     cam(rowY(0), true); drawBall(); buildRow(0); requestAnimationFrame(() => cam(rowY(0), true));
   }
 
-  return { hub, start, LIST, sentPool, fillPool };
+  return { hub, start, LIST, sentPool, fillPool, isOpen: id => !!BY[id] && gameOpen(BY[id]) };
 })();

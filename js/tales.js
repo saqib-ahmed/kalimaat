@@ -140,6 +140,7 @@ const Tales = (() => {
     App.tap($('#nx2', m), () => { App.closeModal(); App.Nav.swap(() => play(nx.id, lang), 'tale'); });
     App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => play(t.id, lang), 'tale'); });
     App.tap($('#bk', m), () => { App.closeModal(); App.Nav.back(); });
+    App.jrEnd('t', t.id, m, lang);   // 🗺️ the journey (2 Dec)
   }
   return { cards, bind, play, TB, isOpen, pic };
 })();

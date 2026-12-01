@@ -117,6 +117,8 @@ const App = (() => {
   // ﷺ written in any meaning gets the compact glyph (hl() already does this inside highlighted text)
   function sawFix(h) { return String(h).replace(/(<span class="saw">)?ﷺ(<\/span>)?/g, '<span class="saw">ﷺ</span>'); }
   const onLeave = f => cleanups.push(f);
+  // 🗺️ the journey (js/journey.js, 2 Dec): a finished step tells the journey, which adds Next step / My path to the Well done box
+  const jrEnd = (k, id, m, lang) => typeof Journey !== 'undefined' && Journey.end(k, id, m, lang);
   let fitEl = null;
   // long words (عَنْكَبُوْتٌ) step their font down until they fit inside their box
   function fitIn(root, sel, min = 16, own = false, edge) { $$(sel, root).forEach(t => { const box = own ? t : t.parentElement, cs = getComputedStyle(box);
@@ -204,7 +206,7 @@ const App = (() => {
       <div class="bottom pass">
         <div class="greet"><div class="bubble"><div class="hello">${D.set.name ? `<span class="nm">${esc(D.set.name)}</span>` : ''}<span class="ar">اَلسَّلَامُ عَلَيْكُمْ</span></div><div class="sub">${n ? `Your garden has <b>${n}</b> word flower${n > 1 ? 's' : ''}` : 'Learn a word to plant your first flower!'}</div></div></div>
         <div class="card">
-          ${typeof Pwa !== 'undefined' ? Pwa.homeHTML() : ''}
+          ${typeof Pwa !== 'undefined' ? Pwa.homeHTML() : ''}${typeof Journey !== 'undefined' ? Journey.homeHTML() : ''}
           <button class="btn green big" id="learn"><span class="bi">📖</span>${twoLine('Learn words', 'الفاظ سیکھو')}</button>
           <div class="row three" style="margin-top:10px">
             <button class="btn purple" id="stories"><span class="bi">🌙</span>${twoLine('Stories', 'کہانیاں')}</button>
@@ -223,6 +225,7 @@ const App = (() => {
     tap($('#eng', el), () => Nav.go(engPath, 'eng')); tap($('#maths', el), () => Nav.go(() => Maths.page(), 'mpage')); tap($('#sci', el), () => Nav.go(() => Science.page(), 'spage')); tap($('#sent', el), () => Nav.go(() => Sent.page(), 'snpage'));
     tap($('#play', el), () => canPlay ? Nav.go(() => Games.hub(), 'hub') : (Sound.soft(), toast('Learn 2 words to open the games 🌱')));
     holdButton($('#gear', el), parent); if (typeof Pwa !== 'undefined') Pwa.bindHome(el);   // 📲 Install (1 Dec)
+    if (typeof Journey !== 'undefined') Journey.bindHome(el);   // 🗺️ My journey: the Continue card (2 Dec)
     onCanvasTap = (x, y) => {
       const fl = BG.pick(x, y);
       if (fl && WORD[fl.id]) { const w = WORD[fl.id]; $$('.fbub').forEach(b => b.remove()); const b = document.createElement('div'); b.className = 'fbub'; b.style.left = fl.x + 'px'; b.style.top = fl.y + 'px';
@@ -328,6 +331,7 @@ const App = (() => {
       <div class="go-col">${nx ? `<button class="btn green" id="nx"><span class="bl"><b>Next sentence</b></span><span class="ni">${ICON.next}</span></button>` : ''}
       <div class="row"><button class="btn orange" id="pl"><span class="bi">🎮</span><span class="bl"><b>Play</b></span></button><button class="btn white" id="bk"><span class="bi">🔤</span><span class="bl"><b>English</b></span></button></div></div>`);
     tap($('#nx', m), () => { closeModal(); Nav.swap(() => engLesson(nx), 'elesson'); }); tap($('#pl', m), () => { closeModal(); Nav.swap(() => Games.hub(), 'hub'); }); tap($('#bk', m), () => { closeModal(); Nav.back(); });
+    jrEnd('e', l.id, m);
   }
 
   // ================= WORLD PATH =================
@@ -360,11 +364,11 @@ const App = (() => {
   }
 
   // ================= LESSON =================
-  function lesson(id) { const h = pairHead(WORD[id]);
+  function lesson(id, o = {}) { const h = pairHead(WORD[id]);
     if (h) { const t2 = WORD[h.opp], same = !!(h.ayah && t2.ayah && h.ayah.ref === t2.ayah.ref);
       const st = { w: h, w2: t2, pair: true, stars: 1, steps: ['learn'].concat(sayOn() ? ['say'] : [], same ? ['quran'] : ['quran', 'quran2']), i: 0 }; st.steps.push('q1', 'q2b', 'reward');
       SC.word('pr_' + h.id); return stepTo(st, 0); }
-    const w = WORD[id]; const st = { w, stars: 1, steps: (w.sent ? ['learn', 'sent'] : ['learn']).concat(sayOn() ? ['say'] : [], ['quran']), i: 0 }; if (w.story && !D.seen[w.story]) st.steps.push('story'); st.steps.push('q1', 'q2', 'reward'); SC.word(w.sing && WORD[w.sing] ? 'sp_' + id : id); stepTo(st, 0); }
+    const w = WORD[id]; const st = { w, stars: 1, steps: (w.sent ? ['learn', 'sent'] : ['learn']).concat(sayOn() ? ['say'] : [], ['quran']), i: 0 }; if (w.story && !D.seen[w.story] && !o.jr) st.steps.push('story'); /* in the journey the story is its own step */ st.steps.push('q1', 'q2', 'reward'); SC.word(w.sing && WORD[w.sing] ? 'sp_' + id : id); stepTo(st, 0); }
   function lessonTop(st) { const n = st.steps.length - 1; let s = ''; for (let i = 0; i < n; i++) s += `<span class="${i < st.i ? 'done' : i === st.i ? 'on' : ''}"></span>`; return `<div class="top">${backBtn('x', ICON.home)}<div class="steps">${s}</div>${starChip()}</div>`; }
   // 🗣️ Say it (25 Nov, js/speak.js): after Learn, he says the word (both words of a pair) out loud, then the Quran ayah
   const sayOn = () => typeof Speak !== 'undefined' && Speak.mode() !== 'off';
@@ -484,6 +488,7 @@ const App = (() => {
         <div class="go-col">${nw ? `<button class="btn green" id="nx"><span class="bl"><b>Next word</b></span><span class="nxw ar">${nw.ar}</span></button>` : ''}
         <div class="row">${canPlay ? `<button class="btn orange" id="pl"><span class="bi">🎮</span>${twoLine('Play', 'کھیلو')}</button>` : ''}<button class="btn white" id="hm"><span class="bi">🏡</span>${twoLine('Garden', 'باغ')}</button></div></div>`);
       tap($('#nx', m), () => { closeModal(); Nav.swap(() => lesson(nw.id), 'lesson'); }); tap($('#pl', m), () => { closeModal(); Nav.swap(() => Games.hub(), 'hub'); }); tap($('#hm', m), () => { closeModal(); Nav.home(); });
+      jrEnd('w', w.id, m);
     }, 3000);
   }
 
@@ -532,6 +537,7 @@ const App = (() => {
         <div class="sub">Words in this story:</div><div class="ar story-words">${s.words.map(x => WORD[x].ar).join(' · ')}</div></div>
         <div class="row" style="margin-top:12px"><button class="btn white" id="ag">${twoLine('Again', 'دوبارہ')}</button><button class="btn green" id="ok">${twoLine('Done', 'ختم')}</button></div>`);
       tap($('#ag', m), () => { closeModal(); o.onDone ? storyPlayer(id, o) : Nav.swap(() => storyPlayer(id), 'story'); }); tap($('#ok', m), () => { closeModal(); o.onDone ? o.onDone() : Nav.back(); });
+      if (!o.onDone) jrEnd('s', id, m);
     }
     tap($('#back', el), () => o.onExit ? o.onExit() : Nav.back()); tap($('#nx', el), () => go(i + 1)); tap($('#pv', el), () => go(i - 1));
     ctl.page(0); render();
@@ -550,12 +556,12 @@ const App = (() => {
       <div class="prow"><div><label>Daily play time</label></div>${seg('limit', [[0, 'Off'], [10, '10m'], [20, '20m'], [30, '30m']])}</div>
       <div class="prow lrow"><div><label>🗣️ Say it</label><div class="sub">After learning a word, a right answer, a spelled word, a story page or a sentence, he says it out loud. 🎤 lights 5 stars while he speaks (it hears that he spoke, not the word). A grown-up can always tap ✓.</div></div>${seg('say', [['mic', '🎤 Microphone'], ['grown', '👨‍👩‍👦 Grown-up ✓'], ['off', 'Off']])}</div>
       <div class="prow"><div><label>🤔 Think first</label><div class="sub">A wrong tap locks the answers for 3 seconds</div></div>${seg('think', [[true, 'On'], [false, 'Off']])}</div>
-      ${typeof Pwa !== 'undefined' ? Pwa.parentHTML() : ''}
+      ${typeof Pwa !== 'undefined' ? Pwa.parentHTML() : ''}${typeof Journey !== 'undefined' ? Journey.parentHTML() : ''}
       <div class="prow"><div><label>Open all words</label><div class="sub">Skip the order (for grown-ups)</div></div>${seg('unlock', [[false, 'Off'], [true, 'On']])}</div>
       <div class="prow" style="display:block"><label>Words learned</label>${WORLDS.map((wd, i) => `<div class="pw-h" style="color:${wd.dark}">${wd.em} ${wd.en}</div><div class="pwords">${WORDS.filter(w => w.w === i).map(w => `<span class="ar ${D.learned[w.id] ? 'y' : ''}">${w.ar}</span>`).join('')}</div>`).join('')}</div>
       <div class="prow" style="display:block;border:none"><button class="btn white danger" id="reset">${twoLine('Reset all progress', 'سب صاف کریں')}</button></div>`);
     Nav.overlay(() => { closeModal(); home({ instant: true }); });
-    tap($('#pc', m), () => { Nav.closeOverlay(); closeModal(); home({ instant: true }); }); if (typeof Pwa !== 'undefined') Pwa.bindParent(m);
+    tap($('#pc', m), () => { Nav.closeOverlay(); closeModal(); home({ instant: true }); }); if (typeof Pwa !== 'undefined') Pwa.bindParent(m); if (typeof Journey !== 'undefined') Journey.bindParent(m);
     $$('.seg', m).forEach(sg => $$('button', sg).forEach(b => tap(b, () => { const k = sg.dataset.k; let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; D.set[k] = v; save(); applySettings(); $$('button', sg).forEach(x => x.classList.toggle('on', x === b)); })));
     $('#nm', m).addEventListener('input', e => { D.set.name = e.target.value.trim(); save(); });
     let armed = false; tap($('#reset', m), () => { if (!armed) { armed = true; $('#reset', m).innerHTML = twoLine('Tap again to erase everything', 'دوبارہ دبائیں'); return; } const keep = D.set; D = def(); D.set = keep; save(); Nav.closeOverlay(); closeModal(); home({ instant: true }); toast('Progress reset'); });
@@ -585,6 +591,7 @@ const App = (() => {
     const m = modal(`<div class="big-praise"><div class="ar">${p.ar}</div><div class="e">${p.en} <span class="ur">${p.ur}</span></div>${starsRow(stars)}${msg ? `<div class="sub" style="color:#2E7D32;font-weight:700">${msg}</div>` : ''}</div>
       <div class="row" style="margin-top:12px"><button class="btn white" id="ag">${twoLine('Again', 'دوبارہ')}</button><button class="btn orange" id="mg"><span class="bi">🎮</span>${twoLine('Games', 'کھیل')}</button></div>`);
     tap($('#ag', m), () => { closeModal(); Nav.swap(() => Games.start(g.id), 'game'); }); tap($('#mg', m), () => { closeModal(); Nav.back(); });
+    jrEnd('g', g.id, m);
   }
 
   // ================= START =================
@@ -601,5 +608,5 @@ const App = (() => {
     setInterval(tick, 5000); document.addEventListener('visibilitychange', save);
   }
 
-  return { l2Open, levels, fitIn, start, home, worlds, world, lesson, stories, storyPlayer, gameShell, gameOver, toast, modal, closeModal, flyStar, tap, shuffle, pickDistinct, learnedWords, learnedIds, hl, arw, arOnly, noUrdu, ICON, vib, meaning, twoLine, get D() { return D; }, save, addStars, screen, onLeave, starChip, starsRow, backBtn, highView, engPath, Nav };
+  return { STORY_EMOJI, engLesson, jrEnd, l2Open, levels, fitIn, start, home, worlds, world, lesson, stories, storyPlayer, gameShell, gameOver, toast, modal, closeModal, flyStar, tap, shuffle, pickDistinct, learnedWords, learnedIds, hl, arw, arOnly, noUrdu, ICON, vib, meaning, twoLine, get D() { return D; }, save, addStars, screen, onLeave, starChip, starsRow, backBtn, highView, engPath, Nav };
 })();

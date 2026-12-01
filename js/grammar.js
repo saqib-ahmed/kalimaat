@@ -167,6 +167,7 @@ const Gram = (() => {
       const b = (id, fn) => { const e = $('#' + id, m); if (e) App.tap(e, () => { App.closeModal(); fn(); }); };
       b('nx', () => App.Nav.swap(() => lesson(nx.id), 'glesson')); b('pl', () => App.Nav.swap(() => game('gmatch', lang), 'ggame'));
       b('ag', () => App.Nav.swap(() => game('gfill', lang), 'ggame')); b('bk', () => App.Nav.back());
+      if (opt.lesson) App.jrEnd('r', opt.lesson.r.id, m); else App.jrEnd('rg', 'gfill', m, lang);   // 🗺️ the journey (2 Dec)
     }
     round();
   }
@@ -207,6 +208,7 @@ const Gram = (() => {
         <div class="go-col"><div class="row"><button class="btn orange" id="ag"><span class="bi">🔁</span><span class="bl"><b>Again</b></span></button><button class="btn white" id="bk"><span class="bl"><b>${l.home}</b></span></button></div></div>`);
       App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => game('gmatch', lang), 'ggame'); });
       App.tap($('#bk', m), () => { App.closeModal(); App.Nav.back(); });
+      App.jrEnd('rg', 'gmatch', m, lang);
     }
     round();
   }

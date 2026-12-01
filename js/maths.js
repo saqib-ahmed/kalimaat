@@ -320,6 +320,7 @@ const Maths = (() => {
     App.tap($('#nx', m), () => { App.closeModal(); App.Nav.swap(() => lesson(nx), 'mlesson'); });
     App.tap($('#pl', m), () => { App.closeModal(); App.Nav.backTo('mpage', () => { const g = $('.mxlist .sech'), l = $('.mxlist'); if (g && l) l.scrollTo({ top: g.offsetTop - 8, behavior: 'smooth' }); }); });
     App.tap($('#bk', m), () => { App.closeModal(); App.Nav.back(); });
+    App.jrEnd('m', t.id, m);   // 🗺️ the journey (2 Dec)
   }
 
   // ---------------- games ----------------
@@ -338,6 +339,7 @@ const Maths = (() => {
     const m = App.modal(`<div class="big-praise"><div class="e mxcheer">${cheer()}</div>${App.starsRow(stars)}${msg ? `<div class="sub" style="color:#2E7D32;font-weight:700">${msg}</div>` : ''}</div>
       <div class="row" style="margin-top:12px"><button class="btn white" id="ag">${App.twoLine('Again', 'دوبارہ')}</button>${fromHub ? `<button class="btn orange" id="mg"><span class="bi">🎮</span>${App.twoLine('Games', 'کھیل')}</button>` : `<button class="btn mxbtn" id="mg"><span class="bi">🧮</span>${App.twoLine('Maths', 'ریاضی')}</button>`}</div>`);
     App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => game(g.id), 'mgame'); }); App.tap($('#mg', m), () => { App.closeModal(); App.Nav.back(); });
+    App.jrEnd('mg', g.id, m);
   }
   const optsHTML = (opts, four) => `<div class="opts ${four ? 'mxo4' : 'g2'} mxopts">${opts.map(v => `<div class="opt mxo" data-v="${v}">${v}</div>`).join('')}</div>`;
   const near = (ans, list) => shuffle([ans, ...shuffle(list).filter((v, i, a) => v >= 0 && v !== ans && a.indexOf(v) === i).slice(0, 3)]);

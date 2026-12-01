@@ -373,6 +373,7 @@ const Science = (() => {
     App.tap($('#nx2', m), () => { App.closeModal(); if (nx.w === l.w) App.Nav.swap(() => lesson(nx.id), 'slesson'); else App.Nav.backTo('spage', () => App.Nav.go(() => world(nx.w), 'sworld')); });
     App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => lesson(l.id), 'slesson'); });
     App.tap($('#bk', m), () => { App.closeModal(); App.Nav.back(); });
+    App.jrEnd('c', l.id, m);   // 🗺️ the journey (2 Dec)
   }
 
   // ---------------- games ----------------
@@ -392,6 +393,7 @@ const Science = (() => {
     const m = App.modal(`<div class="big-praise"><div class="e mxcheer">${cheer()}</div>${App.starsRow(stars)}${msg ? `<div class="sub" style="color:#2E7D32;font-weight:700">${msg}</div>` : ''}</div>
       <div class="row" style="margin-top:12px"><button class="btn white" id="ag">${App.twoLine('Again', 'دوبارہ')}</button>${fromHub ? `<button class="btn orange" id="mg"><span class="bi">🎮</span>${App.twoLine('Games', 'کھیل')}</button>` : `<button class="btn scibtn" id="mg"><span class="bi">🔬</span>${App.twoLine('Science', 'سائنس')}</button>`}</div>`);
     App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => game(g.id), 'sgame'); }); App.tap($('#mg', m), () => { App.closeModal(); App.Nav.back(); });
+    App.jrEnd('cg', g.id, m);
   }
   const wig = x => { x.classList.remove('wrong'); void x.offsetWidth; x.classList.add('wrong'); };
   function game(id) { const g = GB[id]; ({ slive, sorder, sfloat, smake })[id](g); }

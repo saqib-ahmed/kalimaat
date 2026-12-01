@@ -137,6 +137,7 @@ const Spell = (() => {
       App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => g0 ? group(g0.id, lang) : game(mode, lang), g0 ? 'spgroup' : 'spgame'); });
       if (nextG) App.tap($('#nx', m), () => { App.closeModal(); App.Nav.swap(() => group(nextG.id, lang), 'spgroup'); });
       App.tap($('#bk', m), () => { App.closeModal(); App.Nav.back(); });
+      if (g0) App.jrEnd('p', g0.id, m, lang); else App.jrEnd('pg', mode, m, lang);   // 🗺️ the journey (2 Dec)
     }
     word();
   }
