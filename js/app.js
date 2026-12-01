@@ -41,7 +41,7 @@ const App = (() => {
   const def = () => ({ learned: {}, eng: {}, stars: 0, seen: {}, best: {}, streak: { last: '', n: 0 }, time: { day: '', ms: 0 }, set: { lang: 'ur', langs: 'all', sfx: true, q: 'auto', limit: 0, unlock: false, name: '', say: 'mic', think: true } });   // say / think: 25 Nov (js/speak.js)
   let D = def();
   function load() { try { const s = localStorage.getItem(KEY); if (s) { const o = JSON.parse(s); D = Object.assign(def(), o); D.set = Object.assign(def().set, o.set || {}); if (!D.set.qv) { if (D.set.q === 'high') D.set.q = 'auto'; D.set.qv = 2; } Object.keys(D.learned).forEach(k => { if (!WORD[k]) delete D.learned[k]; }); } } catch (e) {} }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
+  function save() { if (window.__kalimaatRestoring) return; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }   // no saving while a progress code is being restored (pwa.js)
   const today = () => new Date().toISOString().slice(0, 10);
   function touchStreak() { const t = today(); if (D.streak.last === t) return; const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); D.streak.n = D.streak.last === y ? D.streak.n + 1 : 1; D.streak.last = t; save(); }
   const learnedIds = () => WORDS.filter(w => D.learned[w.id]).map(w => w.id);
@@ -204,6 +204,7 @@ const App = (() => {
       <div class="bottom pass">
         <div class="greet"><div class="bubble"><div class="hello">${D.set.name ? `<span class="nm">${esc(D.set.name)}</span>` : ''}<span class="ar">اَلسَّلَامُ عَلَيْكُمْ</span></div><div class="sub">${n ? `Your garden has <b>${n}</b> word flower${n > 1 ? 's' : ''}` : 'Learn a word to plant your first flower!'}</div></div></div>
         <div class="card">
+          ${typeof Pwa !== 'undefined' ? Pwa.homeHTML() : ''}
           <button class="btn green big" id="learn"><span class="bi">📖</span>${twoLine('Learn words', 'الفاظ سیکھو')}</button>
           <div class="row three" style="margin-top:10px">
             <button class="btn purple" id="stories"><span class="bi">🌙</span>${twoLine('Stories', 'کہانیاں')}</button>
@@ -221,7 +222,7 @@ const App = (() => {
     tap($('#learn', el), () => Nav.go(levels, 'levels')); tap($('#stories', el), () => Nav.go(stories, 'stories'));
     tap($('#eng', el), () => Nav.go(engPath, 'eng')); tap($('#maths', el), () => Nav.go(() => Maths.page(), 'mpage')); tap($('#sci', el), () => Nav.go(() => Science.page(), 'spage')); tap($('#sent', el), () => Nav.go(() => Sent.page(), 'snpage'));
     tap($('#play', el), () => canPlay ? Nav.go(() => Games.hub(), 'hub') : (Sound.soft(), toast('Learn 2 words to open the games 🌱')));
-    holdButton($('#gear', el), parent);
+    holdButton($('#gear', el), parent); if (typeof Pwa !== 'undefined') Pwa.bindHome(el);   // 📲 Install (1 Dec)
     onCanvasTap = (x, y) => {
       const fl = BG.pick(x, y);
       if (fl && WORD[fl.id]) { const w = WORD[fl.id]; $$('.fbub').forEach(b => b.remove()); const b = document.createElement('div'); b.className = 'fbub'; b.style.left = fl.x + 'px'; b.style.top = fl.y + 'px';
@@ -549,11 +550,12 @@ const App = (() => {
       <div class="prow"><div><label>Daily play time</label></div>${seg('limit', [[0, 'Off'], [10, '10m'], [20, '20m'], [30, '30m']])}</div>
       <div class="prow lrow"><div><label>🗣️ Say it</label><div class="sub">After learning a word, a right answer, a spelled word, a story page or a sentence, he says it out loud. 🎤 lights 5 stars while he speaks (it hears that he spoke, not the word). A grown-up can always tap ✓.</div></div>${seg('say', [['mic', '🎤 Microphone'], ['grown', '👨‍👩‍👦 Grown-up ✓'], ['off', 'Off']])}</div>
       <div class="prow"><div><label>🤔 Think first</label><div class="sub">A wrong tap locks the answers for 3 seconds</div></div>${seg('think', [[true, 'On'], [false, 'Off']])}</div>
+      ${typeof Pwa !== 'undefined' ? Pwa.parentHTML() : ''}
       <div class="prow"><div><label>Open all words</label><div class="sub">Skip the order (for grown-ups)</div></div>${seg('unlock', [[false, 'Off'], [true, 'On']])}</div>
       <div class="prow" style="display:block"><label>Words learned</label>${WORLDS.map((wd, i) => `<div class="pw-h" style="color:${wd.dark}">${wd.em} ${wd.en}</div><div class="pwords">${WORDS.filter(w => w.w === i).map(w => `<span class="ar ${D.learned[w.id] ? 'y' : ''}">${w.ar}</span>`).join('')}</div>`).join('')}</div>
       <div class="prow" style="display:block;border:none"><button class="btn white danger" id="reset">${twoLine('Reset all progress', 'سب صاف کریں')}</button></div>`);
     Nav.overlay(() => { closeModal(); home({ instant: true }); });
-    tap($('#pc', m), () => { Nav.closeOverlay(); closeModal(); home({ instant: true }); });
+    tap($('#pc', m), () => { Nav.closeOverlay(); closeModal(); home({ instant: true }); }); if (typeof Pwa !== 'undefined') Pwa.bindParent(m);
     $$('.seg', m).forEach(sg => $$('button', sg).forEach(b => tap(b, () => { const k = sg.dataset.k; let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; D.set[k] = v; save(); applySettings(); $$('button', sg).forEach(x => x.classList.toggle('on', x === b)); })));
     $('#nm', m).addEventListener('input', e => { D.set.name = e.target.value.trim(); save(); });
     let armed = false; tap($('#reset', m), () => { if (!armed) { armed = true; $('#reset', m).innerHTML = twoLine('Tap again to erase everything', 'دوبارہ دبائیں'); return; } const keep = D.set; D = def(); D.set = keep; save(); Nav.closeOverlay(); closeModal(); home({ instant: true }); toast('Progress reset'); });

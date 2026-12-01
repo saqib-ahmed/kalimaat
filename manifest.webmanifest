@@ -1,0 +1,37 @@
+{
+  "id": "/",
+  "name": "Kalimaat · Arabic words for kids",
+  "short_name": "Kalimaat",
+  "description": "A playful garden where children learn Arabic words with Urdu and English meanings, find each word in a Quran ayah, and play games, stories, sentences, maths, science and spelling.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#2F86E0",
+  "theme_color": "#2F86E0",
+  "categories": ["education", "kids", "books"],
+  "launch_handler": { "client_mode": "focus-existing" },
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Learn words", "short_name": "Learn", "url": "/?go=learn", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Games", "url": "/?go=games", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Stories", "url": "/?go=stories", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Sentences", "url": "/?go=sentences", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/phone-home.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "The home garden" },
+    { "src": "/screenshots/phone-lesson.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Learning a word: Arabic, Urdu and English" },
+    { "src": "/screenshots/phone-quran.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "The word in a Quran ayah" },
+    { "src": "/screenshots/wide-home.jpg", "sizes": "1920x1080", "type": "image/jpeg", "form_factor": "wide", "label": "The home garden on a computer" },
+    { "src": "/screenshots/wide-lesson.jpg", "sizes": "1920x1080", "type": "image/jpeg", "form_factor": "wide", "label": "Learning a word on a computer" }
+  ]
+}

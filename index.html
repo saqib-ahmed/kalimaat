@@ -4,7 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2F86E0">
-<title>Kalimaat · Quran word garden</title>
+<title>Kalimaat · Arabic words for kids</title>
+<meta name="description" content="A playful garden where children learn Arabic words with Urdu and English meanings, find each word in a Quran ayah, and play games, stories, sentences, maths, science and spelling. Free, no ads, works offline.">
+<meta name="application-name" content="Kalimaat">
+<meta name="author" content="Kalimaat">
+<link rel="canonical" href="https://kalimaat.pages.dev/">
+<!-- share cards (WhatsApp, Facebook, X, LinkedIn, Telegram, iMessage) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kalimaat">
+<meta property="og:title" content="Kalimaat · كَلِمَات · Arabic words for kids">
+<meta property="og:description" content="Learn each Arabic word with its Urdu and English meaning, then find it in a Quran ayah. Games, stories, sentences, maths, science and spelling. Free, no ads.">
+<meta property="og:url" content="https://kalimaat.pages.dev/">
+<meta property="og:image" content="https://kalimaat.pages.dev/og.jpg">
+<meta property="og:image:secure_url" content="https://kalimaat.pages.dev/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kalimaat: an apple with the Arabic word تُفَّاحَةٌ, Urdu سیب and English apple">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kalimaat · Arabic words for kids">
+<meta name="twitter:description" content="Arabic words with Urdu and English meanings, each in a Quran ayah. Games, stories, maths, science and spelling. Free, no ads.">
+<meta name="twitter:image" content="https://kalimaat.pages.dev/og.jpg">
+<meta name="twitter:image:alt" content="Kalimaat: an apple with the Arabic word تُفَّاحَةٌ, Urdu سیب and English apple">
+<!-- app icons and install -->
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kalimaat">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -35,6 +67,7 @@
 <script src="js/sentences.js"></script>
 <script src="js/spell.js"></script>
 <script src="js/speak.js"></script>
-<script>App.start();</script>
+<script src="js/pwa.js"></script>
+<script>App.start(); Pwa.deepLink();</script>
 </body>
 </html>
