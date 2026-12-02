@@ -1933,3 +1933,42 @@ body.thinking .scr .bottom,body.thinking .scr .gwrap,body.thinking .scr .sn-card
 .qw-dn{font-size:20px;font-weight:800;color:#2E7D32;margin:2px 0}
 .qw-sub{font-size:16px;font-weight:700;color:#2E7D32;margin:6px 0 12px}
 .qw-sub .ur{display:block;font-size:16px;line-height:2;font-weight:400}
+/* ---- 💡 Understand the Quran: part cards; 🧩 Part 2 · Little words (2 Dec night) ---- */
+.qwparts{display:flex;flex-direction:column;gap:14px;padding:4px 6px 16px;max-width:620px;margin:0 auto;width:100%}
+.qwpart{background:var(--l);border:3px solid var(--c);border-bottom-width:7px;border-radius:24px;padding:12px 14px 14px;color:var(--d);cursor:pointer;position:relative}
+.qwp-h{display:flex;align-items:center;gap:12px}
+.qwp-em{font-size:46px;line-height:1}
+.qwp-t{flex:1}
+.qwp-n{font-size:13px;font-weight:800;opacity:.75;letter-spacing:.5px}
+.qwp-nm{font-size:24px;font-weight:800;line-height:1.15}
+.qwpart .ur{font-size:19px;line-height:1.9;text-align:left}
+.qwpart .qw-ok{font-size:24px}
+.qwp-ar{font-size:26px;line-height:1.8;text-align:center;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qwp-sub{font-size:14px;font-weight:700;opacity:.85;text-align:center}
+.qwpart .bar{height:10px;border-radius:6px;background:#fff;margin-top:8px;overflow:hidden}
+.qwpart .bar i{display:block;height:100%;border-radius:6px;background:var(--c)}
+.world.qwl{min-height:150px}
+.qwl-ic .ar{font-size:34px;line-height:1.25;color:var(--d)}
+.qwl-dots{display:flex;justify-content:center;gap:5px;margin-top:3px}
+.qwl-dots i{width:11px;height:11px;border-radius:50%;display:block}
+.qwl-banner{background:var(--l);border:3px solid var(--c);border-radius:22px;padding:6px 10px;margin:0 0 12px;color:var(--d)}
+.qr-head{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 2px}
+.qr-c{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1 1 0}
+.qr-c .ar{font-size:36px;line-height:1.6;color:#41556B;white-space:nowrap}
+.qr-c.on .ar{color:#00796B}
+.qr-c .ur{font-size:17px;line-height:1.9;color:#5B47B5}
+.qr-c small{font-size:13px;font-weight:700;color:#5F6B76;line-height:1.2}
+.qr-arr{font-size:26px;color:#E53935;flex:0 0 auto}
+.qw2-rule .qd-rule{margin-top:6px}
+.qw2-from{display:flex;align-items:center;justify-content:center;gap:10px;direction:rtl;margin:0 0 4px}
+.qw2-from .ar{font-size:34px;line-height:1.6;color:#41556B}
+.qw2-from .qd-gap{font-size:30px;line-height:1.6}
+.qd-ph.qw2-long{font-size:34px;line-height:1.75}
+.qd-po.qw2-po .opt{min-height:64px}
+.qd-po.qw2-po .opt .ar{font-size:30px;line-height:1.6}
+@media (max-height:700px){
+  .qr-c .ar{font-size:30px;line-height:1.5}.qr-c .ur{font-size:15px;line-height:1.8}
+  .qd-ph.qw2-long{font-size:28px}.qd-po.qw2-po .opt{min-height:54px}.qd-po.qw2-po .opt .ar{font-size:26px}
+  .qwp-em{font-size:38px}.qwp-nm{font-size:21px}.qwp-ar{font-size:22px}
+}
+@media (max-height:700px){ .qw2-rule .qd-exr:nth-child(3){display:none} .qw2-rule .qd-exr .ar{font-size:28px;line-height:1.55} .qw2-rule .qd-rule{font-size:14.5px}.qw2-rule .qd-rule .ur{font-size:14.5px;line-height:1.95} }

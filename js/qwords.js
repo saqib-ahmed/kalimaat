@@ -15,6 +15,9 @@ const QWords = (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const Q = typeof QWDATA !== 'undefined' ? QWDATA : { sets: [], sim: [], keys: [] };
   const SB = {}, KB = {}; Q.sets.forEach(s => SB[s.id] = s); Q.keys.forEach(k => KB[k.id] = k);
+  // Part 2 · 🧩 Little words (js/qwdata2.js, QWDATA2): 13 little words, each 3 steps; Ayah sentences in sets of 8; a Test
+  const Q2 = typeof QWDATA2 !== 'undefined' ? QWDATA2 : { lessons: [], sents: [] };
+  const LB = {}; Q2.lessons.forEach(l => LB[l.id] = l);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ax = s => esc(s).replace(/⟨([^⟩]*)⟩/g, '<span class="ar tar">$1</span>');   // ⟨Arabic⟩ inside English or Urdu: the Al Qalam font
   const sh = a => App.shuffle(a);
@@ -69,9 +72,27 @@ const QWords = (() => {
   const bindGames = root => $$('.sc.qwc', root).forEach(c => App.tap(c, () => { const id = c.dataset.id; App.Nav.go(() => picker(id), 'qwpick'); }));
   // 💡 Understand the Quran · قرآن سمجھو (2 Dec): its own section on the Let's learn page (it was on the Games page before).
   // The parent chose the name; "Not the name of book".
+  // Since 2 Dec night it has parts (the parent: "you have to make segments in understand Quran section"; IDEA B, part cards, chosen):
+  // 📘 Part 1 · Words · الفاظ (the four activities below) and 🧩 Part 2 · Little words · چھوٹے لفظ (Volume 2 of the book).
+  function prog1() { const d = QD(); let done = 0, all = 0;
+    ['qa', 'qb', 'qc'].forEach(id => Q.sets.forEach(s => { done += doneOf(id, s); all += pool(id, s).length; }));
+    done += Q.keys.filter(k => d.d[k.id]).length; all += Q.keys.length; return [done, all]; }
   function page() {
     bg();
+    const [a1, b1] = prog1(), [a2, b2] = prog2();
+    const card = (n, em, en, ur, ar, sub, done, all, c) => `<div class="qwpart" data-n="${n}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}">
+      <div class="qwp-h"><div class="qwp-em">${em}</div><div class="qwp-t"><div class="qwp-n">PART ${n}</div><div class="qwp-nm">${en}</div><div class="ur">${ur}</div></div>${all && done >= all ? '<b class="qw-ok">✓</b>' : ''}</div>
+      <div class="ar qwp-ar" dir="rtl">${ar}</div><div class="qwp-sub">${sub}</div>
+      <div class="bar"><i style="width:${all ? done / all * 100 : 0}%"></i></div></div>`;
     const el = App.screen(`<div class="top">${App.backBtn()}<div class="chip title-chip">💡 Understand the Quran<span class="urx"> · <span class="ur">قرآن سمجھو</span></span></div><div class="grow"></div>${App.starChip()}</div>
+      <div class="qwparts">${card(1, '📘', 'Words', 'الفاظ', Q.sets.length ? Q.sets[0].w.slice(1, 4).map(w => w[0]).join(' · ') : '', `${Q.sets.reduce((t, s) => t + s.w.length, 0)} words · ${Q.keys.length} keys · 4 activities`, a1, b1, ['#1E78C8', '#E3F0FC', '#0A2F57'])}
+        ${Q2.lessons.length ? card(2, '🧩', 'Little words', 'چھوٹے لفظ', Q2.lessons.slice(0, 5).map(l => l.w).join(' · '), `${Q2.lessons.length} little words · ayah sentences · test`, a2, b2, ['#E8743B', '#FFF1E8', '#8A3A12']) : ''}</div>`, 'wide');
+    App.tap($('#back', el), () => App.Nav.back());
+    $$('.qwpart', el).forEach(c => App.tap(c, () => { Sound.pop(); App.Nav.go(c.dataset.n === '1' ? part1 : part2, 'qwpart' + c.dataset.n); }));
+  }
+  function part1() {
+    bg();
+    const el = App.screen(`<div class="top">${App.backBtn()}<div class="chip title-chip">📘 Words<span class="urx"> · <span class="ur">الفاظ</span></span></div><div class="grow"></div>${App.starChip()}</div>
       <div class="cards qwhub">${cards()}</div>`, 'wide');
     App.tap($('#back', el), () => App.Nav.back()); bindGames(el);
   }
@@ -352,6 +373,166 @@ const QWords = (() => {
     if (mix || off) next(); else rule();   // going on in the middle of a key: straight to the next question
   }
 
+
+  // ================= Part 2 · 🧩 Little words · چھوٹے لفظ (2 Dec night) =================
+  // The parent's book, Volume 2: little words that change a word's meaning (اِنَّ، لِـ، فِیْ، عَلٰی، مِنْ، اِلٰی، بِـ، لَا، اِلَّا،
+  // وَ of an oath، اَنَّ، كَانَ، يَا). The parent saw IDEA pictures (shots/v2/sheet1_parts.jpg, sheet2_lesson.jpg) and chose: part cards,
+  // the name "Little words · چھوٹے لفظ", all the question kinds, Ayah sentences and a Test, and NOT on the journey.
+  // Every little word: 1 🌱 Learn (rule card, then its phrases), 2 🌿 More (without اَلْ = a / some, two words with وَ, …),
+  // 3 🔎 In the ayah (find it in a real ayah, what the ayah says). All Arabic is the Quran's own Indo-Pak text (gen2.py).
+  // Progress: D.qw2 = { s: { 'fi.1': stars, 'S0': stars, T: stars }, q: { 'fi.1': { question: 1 } } (where he stopped) }.
+  const QD2 = () => { const D = App.D, d = (D.qw2 = D.qw2 || {}); ['s', 'q'].forEach(k => d[k] = d[k] || {}); return d; };
+  const STEPS = [['🌱', 'Learn', 'سیکھو'], ['🌿', 'More', 'اور سیکھو'], ['🔎', 'In the ayah', 'آیت میں']];
+  const LC = [['#1E9E7A', '#E2F6EF', '#0B5440'], ['#3F7FD8', '#E6F0FC', '#163E75'], ['#E8743B', '#FFF1E8', '#8A3A12'], ['#8E5CC9', '#F2EAFC', '#46207A'], ['#D84E8A', '#FDEBF3', '#7E1E4A'],
+    ['#3FA34D', '#EAF8EC', '#1F5A28'], ['#C99A00', '#FFF8DC', '#5E4600'], ['#0097A7', '#DDF3F6', '#00454D']];
+  function prog2() { const d = QD2(); const all = Q2.lessons.length * 3 + Q2.sents.length;
+    const done = Q2.lessons.reduce((t, l) => t + [1, 2, 3].filter(n => d.s[l.id + '.' + n]).length, 0) + Q2.sents.filter((x, i) => d.s['S' + i]).length; return [done, all]; }
+  const dots3 = (l, c) => [1, 2, 3].map(n => `<i style="background:${QD2().s[l.id + '.' + n] ? c : '#D5DEE7'}"></i>`).join('');
+  function part2() {
+    bg(); const d = QD2();
+    const tile = (l, i) => { const c = LC[i % LC.length], done = [1, 2, 3].every(n => d.s[l.id + '.' + n]);
+      return `<div class="world qwt qwl" data-k="${l.id}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}"><div class="ic qwl-ic"><span class="ar">${l.w}</span></div>
+        <div class="wt"><div class="nm">${esc(l.en)}</div><div class="ur">${esc(l.ur)}</div><div class="qwl-dots">${dots3(l, c[0])}</div></div><div class="cnt">${done ? '<b class="qw-ok">✓</b>' : ''}</div></div>`; };
+    const sDone = Q2.sents.filter((x, i) => d.s['S' + i]).length;
+    const el = App.screen(`<div class="top">${App.backBtn()}<div class="chip title-chip">🧩 Little words<span class="urx"> · <span class="ur">چھوٹے لفظ</span></span></div><div class="grow"></div>${App.starChip()}</div>
+      <div class="list snlist elist qwlist"><div class="wgrid">${Q2.lessons.map(tile).join('')}
+        <div class="world qwt qwl" data-k="S" style="--c:#00897B;--l:#E0F2F1;--d:#004D40"><div class="ic">📖</div><div class="wt"><div class="nm">Ayah sentences</div><div class="ur">آیات کے جملے</div><div class="qwt-n">${Q2.sents.length} sets</div></div><div class="cnt">${sDone >= Q2.sents.length ? '<b class="qw-ok">✓</b>' : sDone ? `${sDone}<span>/${Q2.sents.length}</span>` : ''}</div></div>
+        <div class="world qwt qwl" data-k="T" style="--c:#5F6B76;--l:#F1F4F7;--d:#26323D"><div class="ic">📝</div><div class="wt"><div class="nm">Test</div><div class="ur">ٹیسٹ</div><div class="qwt-n">10 mixed questions</div></div><div class="cnt"><small>${starTxt(d.s.T)}</small></div></div></div></div>`, 'wide');
+    App.tap($('#back', el), () => App.Nav.back());
+    $$('.qwl', el).forEach(t => App.tap(t, () => { const k = t.dataset.k; Sound.pop();
+      if (k === 'T') App.Nav.go(() => play2('T'), 'qwgame'); else if (k === 'S') App.Nav.go(sentPage, 'qws'); else App.Nav.go(() => lessonPage(k), 'qwl'); }));
+  }
+  function lessonPage(id) {
+    bg(); const l = LB[id], i = Q2.lessons.indexOf(l), d = QD2(), c = LC[i % LC.length], h = l.head;
+    const tile = n => { const key = id + '.' + n, st = STEPS[n - 1], all = l.steps[n - 1].length, got = cnt(d.q[key]);
+      return `<div class="world qwt qwk" data-n="${n}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}"><div class="ic">${st[0]}</div><div class="wt"><div class="nm">${n}. ${st[1]}</div><div class="ur">${st[2]}</div><div class="qwt-n">${all} questions</div></div>
+        <div class="cnt">${d.s[key] ? `<b class="qw-ok">✓</b><small>${starTxt(d.s[key])}</small>` : got ? `${got}<span>/${all}</span>` : ''}</div></div>`; };
+    const el = App.screen(`<div class="top">${App.backBtn()}<div class="chip title-chip">🧩 <span class="ar tar">${l.w}</span> ${esc(l.en)}<span class="urx"> · <span class="ur">${esc(l.ur)}</span></span></div><div class="grow"></div>${App.starChip()}</div>
+      <div class="list snlist elist qwlist"><div class="qwl-banner" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}">${headH(h)}</div><div class="wgrid">${[1, 2, 3].map(tile).join('')}</div></div>`, 'wide');
+    App.tap($('#back', el), () => App.Nav.back());
+    $$('.qwk', el).forEach(t => App.tap(t, () => { Sound.pop(); App.Nav.go(() => play2(id + '.' + t.dataset.n), 'qwgame'); }));
+  }
+  // the word → the little word + the word, with what each means
+  const headH = h => `<div class="qr-head" dir="rtl"><div class="qr-c"><span class="ar">${h[0]}</span><span class="ur">${esc(h[2])}</span><small>${esc(h[3])}</small></div>
+    <div class="qr-arr">⬅</div><div class="qr-c on"><span class="ar">${h[1]}</span><span class="ur">${esc(h[4])}</span><small>${esc(h[5])}</small></div></div>`;
+  function sentPage() {
+    bg(); const d = QD2();
+    const tile = (st, i) => { const c = LC[(i + 2) % LC.length], key = 'S' + i, got = cnt(d.q[key]);
+      return `<div class="world qwt" data-i="${i}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}"><div class="ic">📖</div><div class="wt"><div class="nm">Set ${i + 1}</div><div class="ur">حصہ ${i + 1}</div>
+        <div class="ar qwt-ar">${st[0].ar}</div></div><div class="cnt">${d.s[key] ? `<b class="qw-ok">✓</b><small>${starTxt(d.s[key])}</small>` : got ? `${got}<span>/${st.length}</span>` : ''}</div></div>`; };
+    const el = App.screen(`<div class="top">${App.backBtn()}<div class="chip title-chip">📖 Ayah sentences<span class="urx"> · <span class="ur">آیات کے جملے</span></span></div><div class="grow"></div>${App.starChip()}</div>
+      <div class="list snlist elist qwlist"><div class="wgrid">${Q2.sents.map(tile).join('')}</div></div>`, 'wide');
+    App.tap($('#back', el), () => App.Nav.back());
+    $$('.qwt', el).forEach(t => App.tap(t, () => { Sound.pop(); App.Nav.go(() => play2('S' + t.dataset.i), 'qwgame'); }));
+  }
+  // what comes after a step: the next step, the next little word, the next set
+  function next2(key) {
+    if (key === 'T') return null;
+    if (key[0] === 'S') { const i = +key.slice(1) + 1; return i < Q2.sents.length ? ['S' + i, [`Set ${i + 1}`, `حصہ ${i + 1}`]] : null; }
+    const [id, n] = key.split('.'), l = LB[id], i = Q2.lessons.indexOf(l);
+    if (+n < 3) return [id + '.' + (+n + 1), [`${+n + 1}. ${STEPS[+n][1]}`, STEPS[+n][2]]];
+    const nl = Q2.lessons[i + 1]; return nl ? [nl.id + '.1', [`Next: ${nl.en}`, `اگلا: ${nl.ur}`]] : null;
+  }
+  function testList() {   // 10 mixed questions from all the little words
+    const all = sh(Q2.lessons.flatMap(l => l.steps.flatMap(st => st.map(q => ({ q, l }))))), out = [], seen = new Set();
+    for (const x of all) { const k = x.q.ar || (x.q.m && x.q.m[0]); if (seen.has(k) || x.q.from) continue; seen.add(k); out.push(x); if (out.length >= 10) break; }
+    return out;
+  }
+  function done2(key) {
+    const { area } = shell(0), d = QD2(), nx = next2(key);
+    const title = key[0] === 'S' ? `📖 Set ${+key.slice(1) + 1}<span class="ur">حصہ ${+key.slice(1) + 1}</span>`
+      : (() => { const [id, n] = key.split('.'), l = LB[id]; return `🧩 <span class="ar tar">${l.w}</span> ${esc(l.en)} · ${n}. ${STEPS[n - 1][1]}<span class="ur">${esc(l.ur)} · ${STEPS[n - 1][2]}</span>`; })();
+    area.innerHTML = `<div class="gpanel qw-p qw-done"><div class="qw-big">✅</div><div class="qd-kt">${title}</div>${App.starsRow(d.s[key])}
+      <div class="sub qw-sub">Done! It stays done.<span class="ur">مکمل ہو گیا! یہ مکمل ہی رہے گا۔</span></div>
+      <div class="go-col">${nx ? `<button class="btn green" id="nx"><span class="bl"><b>${esc(nx[1][0])}</b><small class="ur">${esc(nx[1][1])}</small></span><span class="ni">${App.ICON.next}</span></button>` : ''}
+      <div class="row"><button class="btn white" id="pr"><span class="bi">🔁</span>${App.twoLine('Practice', 'دوبارہ مشق')}</button><button class="btn orange" id="bk"><span class="bi">🧩</span>${App.twoLine('Back', 'واپس')}</button></div></div></div>`;
+    App.tap($('#pr', area), () => App.Nav.swap(() => play2(key, true), 'qwgame'));
+    App.tap($('#bk', area), () => App.Nav.back());
+    if (nx) App.tap($('#nx', area), () => App.Nav.swap(() => play2(nx[0]), 'qwgame'));
+  }
+  // one step, one set of sentences, or the test. A step goes on from the question he stopped at; a finished one stays finished.
+  function play2(key, practice) {
+    const d = QD2(), test = key === 'T', sent = key[0] === 'S';
+    if (!practice && !test && d.s[key]) return done2(key);
+    let l = null, n = 0, list;
+    if (test) list = testList();
+    else if (sent) list = Q2.sents[+key.slice(1)].map(q => ({ q }));
+    else { const [id, sn] = key.split('.'); l = LB[id]; n = +sn; list = l.steps[n - 1].map(q => ({ q, l })); }
+    const keep = !practice && !test; let got = keep ? (d.q[key] = d.q[key] || {}) : {};
+    let todo = list.map((x, i) => Object.assign({ i }, x)).filter(x => !got[x.i]);
+    if (!todo.length) { got = keep ? (d.q[key] = {}) : {}; todo = list.map((x, i) => Object.assign({ i }, x)); }
+    const total = list.length, off = total - todo.length, N = todo.length; let k = 0, miss = 0;
+    const { area, dots } = shell(total);
+    const tag = x => test ? `📝 Test · ${k + 1} of ${total}` : sent ? `📖 Set ${+key.slice(1) + 1} · ${k + off + 1} of ${total}` : `🧩 ${ax('⟨' + x.l.w + '⟩')} ${esc(x.l.en)} · ${k + off + 1} of ${total}`;
+    function rule() {
+      const i = Q2.lessons.indexOf(l);
+      area.innerHTML = `<div class="gpanel qw-p qd-card qw2-rule"><span class="sp-tag qw-tag">🧩 Little word ${i + 1} of ${Q2.lessons.length} · step ${n} of 3</span>
+        ${headH(l.head)}<div class="qd-rule">${ax(l.rule[0])}<span class="ur">${ax(l.rule[1])}</span></div>
+        ${n === 1 ? `<div class="qd-ex">${l.ex.map(([a, u, e]) => `<div class="qd-exr"><span class="ar">${a}</span><span class="qd-em"><span class="ur">${ax(u)}</span><small>${ax(e)}</small></span></div>`).join('')}</div>` : ''}
+        <button class="btn green qd-go" id="go"><span class="bi">▶</span>${App.twoLine("Let's go", 'شروع کرو')}</button></div>`;
+      App.fitIn(area, '.qr-c .ar', 22);
+      App.tap($('#go', area), () => { Sound.pop(); next(); });
+    }
+    function next() {
+      if (!area.isConnected) return;
+      if (k >= N) {
+        if (keep) { d.q[key] = {}; App.save(); }
+        const nx = next2(key);
+        const msg = test ? 'Test done!' : sent ? 'You understood the ayahs!' : `You know ${l.en}!`;
+        return over2(key, miss, msg, nx && nx[1], nx && (() => play2(nx[0])), () => play2(key, true));
+      }
+      dots(k + off); const x = todo[k], q = x.q; let first = true, busy = false;
+      const L = x.l;
+      const tipH = q.tip === 'a' ? `💡 No ${ax('⟨اَلْ⟩')}? Then it means <b>a</b> / <b>some</b>.<span class="ur">${ax('⟨اَلْ⟩')} نہ ہو تو مطلب: کسی / ایک</span>`
+        : L ? `🧩 ${ax(L.tip[0])}<span class="ur">${ax(L.tip[1])}</span>` : `📖 Read the little words first!<span class="ur">پہلے چھوٹے لفظ پڑھو!</span>`;
+      const ref = q.r ? `<div class="qw-ref ar">${refAr(q.r)}</div>` : '';
+      const ask = q.ask || (q.t === 'm' ? (q.r ? ['📖 What does the ayah say?', 'آیت کا مطلب کیا ہے؟'] : ['What does it mean?', 'اس کا مطلب کیا ہے؟'])
+        : q.t === 'p' ? (q.g ? ['Which little word?', 'کون سا چھوٹا لفظ آئے گا؟'] : ['Which one is it?', 'کون سا ہے؟']) : ['🔎 Find it in the ayah', 'آیت میں تلاش کرو']);
+      const meanH = q.m ? `<div class="qd-mean"><span class="ur">${ax(q.m[0])}</span><small>${ax(q.m[1])}</small></div>` : '';
+      let body = '', opts = [];
+      if (q.t === 'm') { opts = sh(q.o.map((o, j) => j)); const long = q.ar.split(' ').length > 3;
+        body = `<div class="qd-ph ar${long ? ' qw2-long' : ''}">${q.ar}</div>${ref}<div class="qd-ol">${opts.map(j => `<div class="qd-o" data-j="${j}"><span class="ur">${ax(q.o[j][0])}</span><small>${ax(q.o[j][1])}</small></div>`).join('')}</div>`; }
+      else if (q.t === 'p') { opts = sh(q.o.map((o, j) => j));
+        const from = q.from ? `<div class="qw2-from"><span class="ar">${q.from}</span><span class="qr-arr">⬅</span><span class="qd-gap">؟</span></div>` : '';
+        body = `${meanH}${from}${q.g ? `<div class="qd-ph ar" dir="rtl"><span class="qd-gap" id="gap">؟</span> ${q.g}</div>` : ''}
+          <div class="opts qd-po${q.o.length === 2 ? ' g2' : ''}${q.g ? '' : ' qw2-po'}">${opts.map(j => `<div class="opt" data-j="${j}"><span class="ar">${q.o[j]}</span></div>`).join('')}</div>`; }
+      else body = `${meanH}<div class="qb-ay${q.w.join(' ').length > 44 ? ' long' : ''}" dir="rtl">${q.w.map((t, i) => `<span class="ar qb-t" data-i="${i}">${t}</span>`).join(' ')}</div>${ref}`;
+      area.innerHTML = `<div class="gpanel qw-p qd-p qw2-p"><span class="sp-tag qw-tag">${tag(x)}</span>
+        <div class="qprompt">${ax(ask[0])}<span class="ur">${ax(ask[1])}</span></div>${body}<div class="qw-tip" id="tip">${tipH}</div></div>`;
+      if (q.t === 'p') App.fitIn(area, '.qd-po .opt .ar', 18);
+      if (q.t === 'm') App.fitIn(area, '.qd-ph.ar', 24, true);
+      const good = (el, sayO) => {
+        busy = true; Sound.good(); Speak.yes(); App.vib(20); W.celebrate(undefined, 50); if (keep) { got[x.i] = 1; App.save(); }
+        if (first) { const rc = el.getBoundingClientRect(); App.flyStar(rc.left + rc.width / 2, rc.top); }
+        k++; if (sayO) say(sayO, next); else setTimeout(() => area.isConnected && next(), 1700);
+      };
+      const bad = el => { if (busy) return; if (first) miss++; first = false; Sound.soft(); Speak.no(); App.vib([10, 40, 10]); wig(el); };
+      const plain = t => String(t).replace(/⟨|⟩/g, '');
+      if (q.t === 'm') $$('.qd-o', area).forEach(o => App.tap(o, () => { if (busy) return; if (+o.dataset.j !== 0) return bad(o);
+        o.classList.add('right'); $('small', o).insertAdjacentText('beforeend', ' ✓'); good(o, { lang: 'ar', ar: q.ar, ur: plain(q.o[0][0]), en: plain(q.o[0][1]) }); }));
+      else if (q.t === 'p') $$('.qd-po .opt', area).forEach(o => App.tap(o, () => { if (busy) return; if (+o.dataset.j !== 0) return bad(o);
+        o.classList.add('right'); const gp = $('#gap', area); if (gp) { gp.textContent = q.o[0]; gp.classList.add('ok', 'ar'); }
+        const fq = $('.qw2-from .qd-gap', area); if (fq) { fq.textContent = q.o[0]; fq.classList.add('ok', 'ar'); }
+        good(o, { lang: 'ar', ar: q.g ? q.o[0] + ' ' + q.g : q.o[0], ur: plain(q.m[0]), en: plain(q.m[1]) }); }));
+      else $$('.qb-t', area).forEach(t => App.tap(t, () => { if (busy) return; if (!q.h.includes(+t.dataset.i)) return bad(t);
+        $$('.qb-t', area).forEach(y => q.h.includes(+y.dataset.i) && y.classList.add('f'));
+        const tp = $('#tip', area); tp.innerHTML = `✅ Found it! <b>${ax(q.m[1])}</b><span class="ur">مل گیا! ${ax(q.m[0])}</span>`; tp.classList.add('ok'); good(t, null); }));
+    }
+    if (l && !off && !practice) rule(); else next();
+  }
+  function over2(key, miss, msg, nextLbl, nextFn, again) {
+    if (!document.getElementById('gw')) return;
+    const d = QD2(), stars = miss <= 1 ? 3 : miss <= 3 ? 2 : 1;
+    if (stars > (d.s[key] || 0)) d.s[key] = stars;
+    App.addStars(stars); App.save(); Sound.win(); W.celebrate(undefined, 120);
+    const m = App.modal(`<div class="big-praise"><div class="e mxcheer">${cheer()}</div>${App.starsRow(stars)}<div class="sub" style="color:#2E7D32;font-weight:700">${esc(msg)}</div></div>
+      <div class="go-col">${nextFn ? `<button class="btn green" id="nx"><span class="bl"><b>${esc(nextLbl[0])}</b><small class="ur">${esc(nextLbl[1])}</small></span><span class="ni">${App.ICON.next}</span></button>` : ''}
+      <div class="row"><button class="btn white" id="ag"><span class="bi">🔁</span>${App.twoLine('Again', 'دوبارہ')}</button><button class="btn orange" id="bk"><span class="bi">🧩</span>${App.twoLine('Back', 'واپس')}</button></div></div>`);
+    App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(again, 'qwgame'); });
+    App.tap($('#bk', m), () => { App.closeModal(); App.Nav.back(); });
+    if (nextFn) App.tap($('#nx', m), () => { App.closeModal(); App.Nav.swap(nextFn, 'qwgame'); });
+  }
+
   // ---------------- well done ----------------
   function over(kind, id, miss, msg, nextLbl, nextFn, again) {
     if (!document.getElementById('gw')) return;   // the child already left
@@ -383,5 +564,5 @@ const QWords = (() => {
     if (s.k === 'qb') return Object.assign(base, { em: '🔎', en: `Find it in the ayah · ${st.en}`, ur: st.ur });
     return Object.assign(base, { em: '✏️', en: `Marks and letters · ${st.en}`, ur: st.ur });
   }
-  return { page, cards, bindGames, picker, play, track, info, Q };
+  return { page, part1, part2, lessonPage, sentPage, play2, cards, bindGames, picker, play, track, info, Q, Q2 };
 })();
