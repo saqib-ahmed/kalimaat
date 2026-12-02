@@ -303,7 +303,7 @@ const Journey = (() => {
     if (s.k === 'n') return `<b>${f.v}</b> <small>${f.tag}</small>`;
     return `<b>${esc(f.v)}</b><small>${esc(f.en || '')}${f.ar ? ` <span class="ar">${f.ar}</span>` : ''}</small>`; }
   const KINDS = [['w', '📖', 'Learn the words', 'الفاظ سیکھو'], ['st', '🌙', 'Read the stories', 'کہانیاں پڑھو'], ['g', '🎮', 'Play the games', 'کھیل کھیلو'], ['e', '🔤', 'English', 'انگریزی'],
-    ['n', '✏️', 'Make sentences', 'جملے بناؤ'], ['m', '🧮', 'Maths', 'ریاضی'], ['c', '🔬', 'Science', 'سائنس'], ['p', '🔡', 'Spelling', 'ہجے'], ['qw', '📗', 'Quran words', 'قرآنی الفاظ']];
+    ['n', '✏️', 'Make sentences', 'جملے بناؤ'], ['m', '🧮', 'Maths', 'ریاضی'], ['c', '🔬', 'Science', 'سائنس'], ['p', '🔡', 'Spelling', 'ہجے'], ['qw', '💡', 'Understand the Quran', 'قرآن سمجھو']];
   function checklist(L) {
     const rows = KINDS.map(([k, em, en, ur]) => { const ss = L.stops.filter(s => info(s).kind === k); if (!ss.length) return '';
       const d = ss.filter(isDone).length, all = d === ss.length;

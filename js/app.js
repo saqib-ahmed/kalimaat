@@ -207,23 +207,10 @@ const App = (() => {
         <div class="greet"><div class="bubble"><div class="hello">${D.set.name ? `<span class="nm">${esc(D.set.name)}</span>` : ''}<span class="ar">اَلسَّلَامُ عَلَيْكُمْ</span></div><div class="sub">${n ? `Your garden has <b>${n}</b> word flower${n > 1 ? 's' : ''}` : 'Learn a word to plant your first flower!'}</div></div></div>
         <div class="card">
           ${typeof Pwa !== 'undefined' ? Pwa.homeHTML() : ''}${typeof Journey !== 'undefined' ? Journey.homeHTML() : ''}
-          <button class="btn green big" id="learn"><span class="bi">📖</span>${twoLine('Learn words', 'الفاظ سیکھو')}</button>
-          <div class="row three" style="margin-top:10px">
-            <button class="btn purple" id="stories"><span class="bi">🌙</span>${twoLine('Stories', 'کہانیاں')}</button>
-            <button class="btn ${canPlay ? 'orange' : 'locked'}" id="play"><span class="bi">${canPlay ? '🎮' : '🔒'}</span>${twoLine('Games', 'کھیل')}</button>
-            <button class="btn snbtn" id="sent"><span class="bi">✏️</span>${twoLine('Sentences', 'جملے')}</button>
-          </div>
-          <div class="row three" style="margin-top:10px">
-            <button class="btn blue" id="eng"><span class="bi">🔤</span>${twoLine('English', 'انگریزی')}</button>
-            <button class="btn mxbtn" id="maths"><span class="bi">🧮</span>${twoLine('Maths', 'ریاضی')}</button>
-            <button class="btn scibtn" id="sci"><span class="bi">🔬</span>${twoLine('Science', 'سائنس')}</button>
-          </div>
-          <div class="hint">${n ? 'Tap a flower in your garden to see its word 🌸' : 'Every word you learn grows a flower here 🌱'}</div>
+          <button class="btn big allbtn" id="all"><span class="bi">🧩</span>${twoLine("Let's learn", 'چلو سیکھیں')}<span class="ni">${ICON.next}</span></button>
         </div>
       </div>`, 'home');
-    tap($('#learn', el), () => Nav.go(levels, 'levels')); tap($('#stories', el), () => Nav.go(stories, 'stories'));
-    tap($('#eng', el), () => Nav.go(engPath, 'eng')); tap($('#maths', el), () => Nav.go(() => Maths.page(), 'mpage')); tap($('#sci', el), () => Nav.go(() => Science.page(), 'spage')); tap($('#sent', el), () => Nav.go(() => Sent.page(), 'snpage'));
-    tap($('#play', el), () => canPlay ? Nav.go(() => Games.hub(), 'hub') : (Sound.soft(), toast('Learn 2 words to open the games 🌱')));
+    tap($('#all', el), () => Nav.go(sections, 'sections'));   // 🧩 Let's learn: every section on one page (2 Dec)
     holdButton($('#gear', el), parent); if (typeof Pwa !== 'undefined') Pwa.bindHome(el);   // 📲 Install (1 Dec)
     if (typeof Journey !== 'undefined') Journey.bindHome(el);   // 🗺️ My journey: the Continue card (2 Dec)
     onCanvasTap = (x, y) => {
@@ -254,6 +241,29 @@ const App = (() => {
   // "Learn words" first asks the child to choose a level; each level then shows only its own worlds
   const levelOf = wi => WORLDS[wi].sec === 'l2' ? 2 : 1;
   const lvWords = n => WORDS.filter(w => levelOf(w.w) === n);
+  // ================= 🧩 LET'S LEARN: every section on one page (2 Dec) =================
+  // The parent: "The home page menu is going large and the rewards of kid is hidden by these menu. Can we give one section in which
+  // all sections should be." Shown IDEA pictures (shots/all_sections_ideas.jpg); the parent chose IDEA A, "write let's learn".
+  // Home keeps the journey card and one button; this page has the 8 sections (💡 Understand the Quran is the new one).
+  const SECTIONS = [
+    ['learn', '📖', 'Learn words', 'الفاظ سیکھو', '#8BC34A', '#163A08', '#4C8A1E', () => Nav.go(levels, 'levels')],
+    ['quran', '💡', 'Understand the Quran', 'قرآن سمجھو', '#26A69A', '#06332E', '#0F7A6F', () => Nav.go(() => QWords.page(), 'qwpage')],
+    ['stories', '🌙', 'Stories', 'کہانیاں', '#B39DDB', '#25145A', '#6A4FB8', () => Nav.go(stories, 'stories')],
+    ['games', '🎮', 'Games', 'کھیل', '#FFA65C', '#4A1B04', '#C45E1A', () => Nav.go(() => Games.hub(), 'hub')],
+    ['sent', '✏️', 'Sentences', 'جملے', '#FFC7A6', '#6B2A0A', '#DB7642', () => Nav.go(() => Sent.page(), 'snpage')],
+    ['eng', '🔤', 'English', 'انگریزی', '#90CAF9', '#0B3A6E', '#3C83C9', () => Nav.go(engPath, 'eng')],
+    ['maths', '🧮', 'Maths', 'ریاضی', '#7ED9C4', '#0B4A3D', '#2E9C84', () => Nav.go(() => Maths.page(), 'mpage')],
+    ['sci', '🔬', 'Science', 'سائنس', '#F8B4D0', '#5C0F33', '#C94F86', () => Nav.go(() => Science.page(), 'spage')]];
+  function sections() {
+    SC.garden(learnedIds(), {}); highView();
+    const canPlay = !GAMES_LOCK || learnedIds().length >= 2;
+    const el = screen(`<div class="top">${backBtn()}<div class="chip title-chip">🧩 Let's learn<span class="urx"> · <span class="ur">چلو سیکھیں</span></span></div><div class="grow"></div>${starChip()}</div>
+      <div class="cards secs">${SECTIONS.map(([id, em, en, ur, bg, fg, bd]) => { const lock = id === 'games' && !canPlay;
+        return `<div class="sc sec${lock ? ' lock' : ''}" data-id="${id}" style="background:${bg};border-color:${bd};color:${fg}"><div class="em">${lock ? '🔒' : em}</div><div class="nm">${en}</div><div class="ur">${ur}</div></div>`; }).join('')}</div>`, 'wide');
+    tap($('#back', el), () => Nav.back());
+    $$('.sc.sec', el).forEach(c => tap(c, () => { const s = SECTIONS.find(x => x[0] === c.dataset.id);
+      if (s[0] === 'games' && !canPlay) { Sound.soft(); return toast('Learn 2 words to open the games 🌱'); } s[7](); }));
+  }
   function levels() {
     SC.garden(learnedIds(), {}); highView();
     const l2 = l2Open(), n1 = l1Count(), t1 = lvWords(1).length, w2 = lvWords(2), d2 = w2.filter(w => D.learned[w.id]).length;
@@ -609,5 +619,5 @@ const App = (() => {
     setInterval(tick, 5000); document.addEventListener('visibilitychange', save);
   }
 
-  return { STORY_EMOJI, engLesson, jrEnd, l2Open, levels, fitIn, start, home, worlds, world, lesson, stories, storyPlayer, gameShell, gameOver, toast, modal, closeModal, flyStar, tap, shuffle, pickDistinct, learnedWords, learnedIds, hl, arw, arOnly, noUrdu, ICON, vib, meaning, twoLine, get D() { return D; }, save, addStars, screen, onLeave, starChip, starsRow, backBtn, highView, engPath, Nav };
+  return { STORY_EMOJI, engLesson, sections, jrEnd, l2Open, levels, fitIn, start, home, worlds, world, lesson, stories, storyPlayer, gameShell, gameOver, toast, modal, closeModal, flyStar, tap, shuffle, pickDistinct, learnedWords, learnedIds, hl, arw, arOnly, noUrdu, ICON, vib, meaning, twoLine, get D() { return D; }, save, addStars, screen, onLeave, starChip, starsRow, backBtn, highView, engPath, Nav };
 })();

@@ -1916,3 +1916,12 @@ body.thinking .scr .bottom,body.thinking .scr .gwrap,body.thinking .scr .sn-card
   .qb-t{font-size:36px}
 }
 .scr.wide .qwlist>*{grid-column:1/-1}
+
+/* ================= 🧩 Let's learn: one home button, every section on one page (2 Dec) ================= */
+.btn.allbtn{background:#5C6BC0;color:#fff;border-bottom-color:#3949AB;margin-top:4px}
+.btn.allbtn .bl small.ur{color:#E8EAFF}
+.cards.secs .sc.sec{min-height:150px;justify-content:center}
+.cards.secs .sc.sec .nm{font-size:19px}
+.cards.secs .sc.sec .ur{font-size:17px}
+.cards.qwhub .sc.qwc{min-height:190px}
+@media (max-height:700px) and (max-width:899px){ .cards.secs .sc.sec{min-height:118px;padding:8px 6px}.cards.secs .sc.sec .em{font-size:36px} }

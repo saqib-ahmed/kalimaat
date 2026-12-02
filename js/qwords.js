@@ -1,6 +1,7 @@
 // ================= QURAN WORDS: activities from the parent's book (2 Dec) =================
 // The parent sent Volume 1 of a book (معلم القرآن، یونٹ 1): "Don't add these as book. I want this add activities. Kid solve these".
-// Four picture ideas were shown (shots/book_ideas.jpg); the parent chose all four, on the Games page and in the journey,
+// Four picture ideas were shown (shots/book_ideas.jpg); the parent chose all four, on the Games page and in the journey (since 2 Dec
+// evening its own section, 💡 Understand the Quran · قرآن سمجھو, on the Let's learn page),
 // and "Leave them out" for words that are not right for a 6-year-old (the list is in the build tool words.py, and was sent to the parent):
 //   A  ✂️ take off اَلْ: without it the word is an Urdu word he already knows; pick it (6 words a round). The word without اَلْ
 //      has tanween (حَرَامٌ، كَعْبَةٌ، حَقٌّ; هَادٍ; none on تَقْوٰی، دُنْيَا، اَكْثَرُ، رَحْمٰنُ): the parent, 2 Dec: "Can you add تنوین when remove ال";
@@ -53,9 +54,17 @@ const QWords = (() => {
   function badge(id) { const d = QD();
     if (id === 'qa') { const n = Q.sets.reduce((t, s) => t + Object.keys(d.a[s.id] || {}).length, 0); return n ? `${n}/${Q.sets.reduce((t, s) => t + s.w.length, 0)}` : ''; }
     const o = d[id[1]], all = id === 'qd' ? Q.keys : Q.sets, n = all.filter(x => o[x.id]).length; return n ? `${n}/${all.length} ✓` : ''; }
-  const cards = () => `<div class="sech mxsech qwsech"><b>📖 Quran words</b><span class="ur">قرآنی الفاظ</span></div>` + ACTS.map(a => { const b = badge(a.id);
+  const cards = () => ACTS.map(a => { const b = badge(a.id);
     return `<div class="sc qwc" data-id="${a.id}" style="background:${a.c[0]};border-color:${a.c[1]};color:${a.c[2]}">${b ? `<span class="seen">${b}</span>` : ''}<div class="em">${a.em}</div><div class="nm">${ax(a.en)}</div><div class="ur">${ax(a.ur)}</div><div class="tln">${a.sub}</div></div>`; }).join('');
   const bindGames = root => $$('.sc.qwc', root).forEach(c => App.tap(c, () => { const id = c.dataset.id; App.Nav.go(() => picker(id), 'qwpick'); }));
+  // 💡 Understand the Quran · قرآن سمجھو (2 Dec): its own section on the Let's learn page (it was on the Games page before).
+  // The parent chose the name; "Not the name of book".
+  function page() {
+    bg();
+    const el = App.screen(`<div class="top">${App.backBtn()}<div class="chip title-chip">💡 Understand the Quran<span class="urx"> · <span class="ur">قرآن سمجھو</span></span></div><div class="grow"></div>${App.starChip()}</div>
+      <div class="cards qwhub">${cards()}</div>`, 'wide');
+    App.tap($('#back', el), () => App.Nav.back()); bindGames(el);
+  }
   const starTxt = n => n ? '⭐'.repeat(n) : '';
   function picker(id) {
     bg(); const a = AB[id], d = QD();
@@ -294,7 +303,7 @@ const QWords = (() => {
     App.addStars(stars); App.save(); Sound.win(); W.celebrate(undefined, 120);
     const m = App.modal(`<div class="big-praise"><div class="e mxcheer">${cheer()}</div>${App.starsRow(stars)}<div class="sub" style="color:#2E7D32;font-weight:700">${msg}</div></div>
       <div class="go-col">${nextFn ? `<button class="btn green" id="nx"><span class="bl"><b>${esc(nextLbl[0])}</b><small class="ur">${esc(nextLbl[1])}</small></span><span class="ni">${App.ICON.next}</span></button>` : ''}
-      <div class="row"><button class="btn white" id="ag"><span class="bi">🔁</span>${App.twoLine('Again', 'دوبارہ')}</button><button class="btn orange" id="bk"><span class="bi">📖</span>${App.twoLine('Quran words', 'قرآنی الفاظ')}</button></div></div>`);
+      <div class="row"><button class="btn white" id="ag"><span class="bi">🔁</span>${App.twoLine('Again', 'دوبارہ')}</button><button class="btn orange" id="bk"><span class="bi">💡</span>${App.twoLine('Quran', 'قرآن سمجھو')}</button></div></div>`);
     App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => play(kind, id), 'qwgame'); });
     App.tap($('#bk', m), () => { App.closeModal(); App.Nav.back(); });
     if (nextFn) App.tap($('#nx', m), () => { App.closeModal(); App.Nav.swap(nextFn, 'qwgame'); });
@@ -310,12 +319,12 @@ const QWords = (() => {
     return out;
   }
   function info(s) {
-    const base = { v: 'Quran words', vu: 'قرآنی الفاظ', kind: 'qw' };
+    const base = { v: 'Understand the Quran', vu: 'قرآن سمجھو', kind: 'qw' };
     if (s.k === 'qd') { const k = KB[s.id], m = /⟨([^⟩]*)⟩/.exec(k.chip); return Object.assign(base, { em: '🔑', en: 'Key: ' + (KEYPLAIN[k.id] || k.id), ar: m ? m[1] : '', ur: 'قاعدہ' }); }
     const [sid, r] = String(s.id).split('.'), st = SB[sid] || { en: '', ur: '' };
     if (s.k === 'qa') return Object.assign(base, { em: '✂️', en: `Take off al · ${st.en} ${+r + 1}`, ur: st.ur });
     if (s.k === 'qb') return Object.assign(base, { em: '🔎', en: `Find it in the ayah · ${st.en}`, ur: st.ur });
     return Object.assign(base, { em: '✏️', en: `Marks and letters · ${st.en}`, ur: st.ur });
   }
-  return { cards, bindGames, picker, play, track, info, Q };
+  return { page, cards, bindGames, picker, play, track, info, Q };
 })();
