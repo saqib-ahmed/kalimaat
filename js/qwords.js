@@ -17,10 +17,14 @@ const QWords = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ax = s => esc(s).replace(/⟨([^⟩]*)⟩/g, '<span class="ar tar">$1</span>');   // ⟨Arabic⟩ inside English or Urdu: the Al Qalam font
   const sh = a => App.shuffle(a);
-  const QD = () => { const D = App.D, d = (D.qw = D.qw || {}); ['a', 'ap', 'b', 'c', 'd'].forEach(k => d[k] = d[k] || {}); return d; };
+  // a: words done in A; ap: next review round; bw / cw: words done in B / C; dq: the key's questions done in this pass;
+  // ja: words done in a journey A round that is not finished yet; b, c, d: best stars
+  const QD = () => { const D = App.D, d = (D.qw = D.qw || {}); ['a', 'ap', 'b', 'c', 'd', 'bw', 'cw', 'dq', 'ja'].forEach(k => d[k] = d[k] || {}); return d; };
+  const cnt = o => Object.keys(o || {}).length;
   const wd = (s, i) => { const w = s.w[i]; return { i, a: w[0], b: w[1], u: w[2], e: w[3], q: w[4] || null }; };
   const ROUND = 6;
   const nRounds = s => Math.max(1, Math.floor(s.w.length / ROUND));
+  const take = todo => todo.slice(0, todo.length - ROUND < 3 ? todo.length : ROUND);   // the next 6 (all of them when 7 or 8 are left)
   const roundOf = (s, r) => { const R = nRounds(s), n = s.w.length, a = Math.round(r * n / R), b = Math.round((r + 1) * n / R); return Array.from({ length: b - a }, (_, j) => a + j); };
   const ACTS = [
     { id: 'qa', em: '✂️', en: 'Take off ⟨اَلْ⟩', ur: '⟨اَلْ⟩ ہٹاؤ', sub: 'Which Urdu word is it?', c: ['#FFEEDD', '#E8772E', '#4A2205'] },
@@ -49,11 +53,16 @@ const QWords = (() => {
     if (m === 'mk') return n <= 7 && c.filter(askable).length >= 2;
     if (m === 'ms') return n >= 3 && c.some(x => LOOK[x.l]);
     return n >= 3 && n <= 6; };
+  const ROT = ['mk', 'ms', 'mw'];
+  const bPool = s => s.w.map((x, i) => i).filter(i => s.w[i][4]);                              // words with a Quran place
+  const cPool = s => s.w.map((x, i) => i).filter(i => ROT.some(m => okFor(m, s.w[i][1])));     // words C can ask
+  const pool = (id, s) => id === 'qa' ? s.w.map((x, i) => i) : id === 'qb' ? bPool(s) : cPool(s);
+  const doneOf = (id, s) => { const d = QD(), o = (id === 'qa' ? d.a : id === 'qb' ? d.bw : d.cw)[s.id] || {}; return pool(id, s).filter(i => o[i]).length; };
 
   // ---------------- the Games page: four cards, then a page of sets (or keys) ----------------
   function badge(id) { const d = QD();
-    if (id === 'qa') { const n = Q.sets.reduce((t, s) => t + Object.keys(d.a[s.id] || {}).length, 0); return n ? `${n}/${Q.sets.reduce((t, s) => t + s.w.length, 0)}` : ''; }
-    const o = d[id[1]], all = id === 'qd' ? Q.keys : Q.sets, n = all.filter(x => o[x.id]).length; return n ? `${n}/${all.length} ✓` : ''; }
+    if (id === 'qd') { const n = Q.keys.filter(k => d.d[k.id]).length; return n ? `${n}/${Q.keys.length} ✓` : ''; }
+    const n = Q.sets.reduce((t, s) => t + doneOf(id, s), 0); return n ? `${n}/${Q.sets.reduce((t, s) => t + pool(id, s).length, 0)}` : ''; }
   const cards = () => ACTS.map(a => { const b = badge(a.id);
     return `<div class="sc qwc" data-id="${a.id}" style="background:${a.c[0]};border-color:${a.c[1]};color:${a.c[2]}">${b ? `<span class="seen">${b}</span>` : ''}<div class="em">${a.em}</div><div class="nm">${ax(a.en)}</div><div class="ur">${ax(a.ur)}</div><div class="tln">${a.sub}</div></div>`; }).join('');
   const bindGames = root => $$('.sc.qwc', root).forEach(c => App.tap(c, () => { const id = c.dataset.id; App.Nav.go(() => picker(id), 'qwpick'); }));
@@ -68,13 +77,13 @@ const QWords = (() => {
   const starTxt = n => n ? '⭐'.repeat(n) : '';
   function picker(id) {
     bg(); const a = AB[id], d = QD();
-    const setTile = (s, i) => { const c = SETC[i % SETC.length], done = Object.keys(d.a[s.id] || {}).length, st = id === 'qb' ? d.b[s.id] : d.c[s.id];
+    const setTile = (s, i) => { const c = SETC[i % SETC.length], done = doneOf(id, s), all = pool(id, s).length;
       const sample = s.w.slice(0, 3).map(w => id === 'qa' ? w[0] : w[1]).join(' · ');
       return `<div class="world qwt" data-k="${s.id}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}"><div class="ic">${s.em}</div><div class="wt"><div class="nm">${esc(s.en)}</div><div class="ur">${esc(s.ur)}</div>
-        <div class="ar qwt-ar">${sample}</div>${id === 'qa' ? `<div class="bar"><i style="width:${done / s.w.length * 100}%"></i></div>` : ''}</div>
-        <div class="cnt">${id === 'qa' ? `${done}<span>/${s.w.length}</span>` : `<small>${starTxt(st)}</small>`}</div></div>`; };
+        <div class="ar qwt-ar">${sample}</div><div class="bar"><i style="width:${done / all * 100}%"></i></div></div>
+        <div class="cnt">${done}<span>/${all}</span></div></div>`; };
     const keyTile = (k, i) => { const c = SETC[(i + 3) % SETC.length];
-      return `<div class="world qwt qwk" data-k="${k.id}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}"><div class="ic">${k.em}</div><div class="wt"><div class="nm">${ax(k.en)}</div><div class="ur">${ax(k.ur)}</div><div class="qwt-n">Key ${i + 1} · book lesson ${i + 10}</div></div><div class="cnt"><small>${starTxt(d.d[k.id])}</small></div></div>`; };
+      return `<div class="world qwt qwk" data-k="${k.id}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}"><div class="ic">${k.em}</div><div class="wt"><div class="nm">${ax(k.en)}</div><div class="ur">${ax(k.ur)}</div><div class="qwt-n">Key ${i + 1} · book lesson ${i + 10}</div></div><div class="cnt">${cnt(d.dq[k.id]) ? `${cnt(d.dq[k.id])}<span>/${k.qs.length}</span>` : `<small>${starTxt(d.d[k.id])}</small>`}</div></div>`; };
     const tiles = id === 'qd' ? Q.keys.map(keyTile).join('') + `<div class="world qwt qwk" data-k="mix" style="--c:#5F6B76;--l:#F1F4F7;--d:#26323D"><div class="ic">🎲</div><div class="wt"><div class="nm">All keys mixed</div><div class="ur">سب ملا کر</div><div class="qwt-n">8 questions</div></div><div class="cnt"><small>${starTxt(d.d.mix)}</small></div></div>`
       : Q.sets.map(setTile).join('');
     const el = App.screen(`<div class="top">${App.backBtn()}<div class="chip title-chip">${a.em} ${ax(a.en)}</div><div class="grow"></div>${App.starChip()}</div>
@@ -92,6 +101,7 @@ const QWords = (() => {
     return { el, area: $('#gw', el), dots };
   }
   const tag = (s, k, n) => `<span class="sp-tag qw-tag">${s.em} ${esc(s.en)} · ${k + 1} of ${n}</span>`;
+  const wordTag = (s, k, n) => `<span class="sp-tag qw-tag">${s.em} ${esc(s.en)} · word ${Math.min(k + 1, n)} of ${n}</span>`;
   function play(kind, id) {
     id = String(id);
     if (kind === 'qa') { const [sid, r] = id.split('.'); return playA(SB[sid], r == null ? null : +r); }
@@ -115,26 +125,29 @@ const QWords = (() => {
   // Free play goes on from where he stopped (the parent, 2 Dec: "I covered 4 words in اسلام کے الفاظ. When I goes back, it start
   // from 1st word. This is not good"): a round is the next 6 words of the set he hasn't done yet, in the book's order; a word
   // counts as done as soon as he gets it, so leaving in the middle loses nothing. Once every word is done, rounds go round the set again.
-  // The journey's rounds stay fixed (round r of the set). `only`: play exactly these words again (the Again button).
+  // A journey round is fixed (round r of the set), and it too goes on from the word he stopped at (D.qw.ja) until it is finished.
+  // "It should be word for every section": B, C and the keys go on the same way. `only`: play exactly these words again (Again).
   function playA(s, r, only) {
-    const d = QD(), free = r == null, got = d.a[s.id] || {};
-    let list, fresh = false;
+    const d = QD(), free = r == null, got = d.a[s.id] || {}, jk = s.id + '.' + r;
+    let list, fresh = false, total, off = 0;
     if (only) list = only.slice();
-    else if (!free) list = roundOf(s, r);
+    else if (!free) { const jd = d.ja[jk] || {}, all = roundOf(s, r); list = all.filter(i => !jd[i]); if (!list.length) { delete d.ja[jk]; list = all; } total = all.length; off = total - list.length; }
     else { const todo = s.w.map((x, i) => i).filter(i => !got[i]);
       if (todo.length) { list = todo.slice(0, todo.length - ROUND < 3 ? todo.length : ROUND); fresh = true; }   // no round of 1 or 2 at the end
       else { r = (d.ap[s.id] || 0) % nRounds(s); list = roundOf(s, r); } }
-    const before = Object.keys(got).length, N = list.length, id = free ? s.id + '.free' : s.id + '.' + r; let k = 0, miss = 0;
+    const before = cnt(got), N = list.length, id = free ? s.id + '.free' : s.id + '.' + r; let k = 0, miss = 0;
+    if (total == null) total = N;
     const order = sh(list.slice());
-    const { area, dots } = shell(N);
-    const tagA = k => fresh ? `<span class="sp-tag qw-tag">${s.em} ${esc(s.en)} · word ${Math.min(before + k + 1, s.w.length)} of ${s.w.length}</span>` : tag(s, k, N);
+    const { area, dots } = shell(total);
+    const tagA = k => fresh ? wordTag(s, before + k, s.w.length) : tag(s, k + off, total);
     function next() {
       if (!area.isConnected) return;
       if (k >= N) { if (free && !fresh && !only) d.ap[s.id] = (r + 1) % nRounds(s);
+        if (!free && !only) { delete d.ja[jk]; App.save(); }
         const left = s.w.filter((x, i) => !(d.a[s.id] || {})[i]).length;
         return over('qa', id, miss, `You read ${N} Quran words!` + (left ? ` ${left} more to go.` : ''), ['Next words', 'اگلے الفاظ'], () => play('qa', s.id),
           free ? () => playA(s, null, list) : null); }
-      dots(k); const w = wd(s, order[k]), opts = sh([w.i].concat(distract(s, w.i, 2))); let first = true, busy = false;
+      dots(k + off); const w = wd(s, order[k]), opts = sh([w.i].concat(distract(s, w.i, 2))); let first = true, busy = false;
       area.innerHTML = `<div class="gpanel qw-p">${tagA(k)}
         <div class="qprompt">✂️ Take off ${ax('⟨اَلْ⟩')} · which Urdu word is it?<span class="ur">یہ اردو کا کون سا لفظ ہے؟</span></div>
         <div class="qa-big" dir="rtl"><span class="ar qa-full">${w.a}</span><span class="qa-arr">←</span><span class="ar qa-bare">${w.b}</span><span class="ar qa-al">اَلْ</span></div>
@@ -145,7 +158,7 @@ const QWords = (() => {
         if (busy) return;
         if (+o.dataset.j !== w.i) { if (first) miss++; first = false; Sound.soft(); Speak.no(); App.vib([10, 40, 10]); wig(o); return; }
         busy = true; o.classList.add('right'); $('small', o).insertAdjacentText('beforeend', ' ✓'); big.classList.add('cut');
-        (d.a[s.id] = d.a[s.id] || {})[w.i] = 1; App.save();
+        (d.a[s.id] = d.a[s.id] || {})[w.i] = 1; if (!free && !only) (d.ja[jk] = d.ja[jk] || {})[w.i] = 1; App.save();
         Sound.good(); Speak.yes(); App.vib(20); W.celebrate(undefined, 50);
         if (first) { const rc = o.getBoundingClientRect(); App.flyStar(rc.left + rc.width / 2, rc.top); }
         k++; say({ lang: 'ar', ar: w.a, ur: w.u, en: w.e }, next);
@@ -155,18 +168,22 @@ const QWords = (() => {
   }
 
   // ---------------- B: find the word in a real ayah ----------------
-  function playB(s) {
-    const list = sh(s.w.map((x, i) => i).filter(i => s.w[i][4])).slice(0, ROUND), N = list.length; let k = 0, miss = 0;
+  // the next words of the set he hasn't found yet, in the book's order (each saved when found); then 6 at random for practice
+  function playB(s, only) {
+    const d = QD(), got = d.bw[s.id] || {}, all = bPool(s), todo = all.filter(i => !got[i]), fresh = !only && todo.length > 0;
+    const list = only ? only.slice() : fresh ? take(todo) : sh(all).slice(0, ROUND), before = all.length - todo.length;
+    const order = sh(list.slice()), N = list.length; let k = 0, miss = 0;
     const { area, dots } = shell(N);
     function next() {
       if (!area.isConnected) return;
-      if (k >= N) { const ni = Q.sets.indexOf(s) + 1, nx = Q.sets[ni];
-        return over('qb', String(s.id), miss, `You found ${N} words in the Quran!`, nx ? [nx.em + ' ' + nx.en, nx.ur] : null, nx && (() => play('qb', nx.id))); }
-      dots(k); const w = wd(s, list[k]), [ref, toks, h, al, pw] = w.q; let first = true, busy = false;
+      if (k >= N) { const left = all.filter(i => !(d.bw[s.id] || {})[i]).length, nx = Q.sets[Q.sets.indexOf(s) + 1];
+        return over('qb', String(s.id), miss, `You found ${N} words in the Quran!` + (left ? ` ${left} more to go.` : ''),
+          left ? ['Next words', 'اگلے الفاظ'] : nx ? [nx.em + ' ' + nx.en, nx.ur] : null, left ? () => play('qb', s.id) : nx && (() => play('qb', nx.id)), () => playB(s, list)); }
+      dots(k); const w = wd(s, order[k]), [ref, toks, h, al, pw] = w.q; let first = true, busy = false;
       const hint = pw ? `💡 Here it has ${ax('⟨' + pw + '⟩')} in front.<span class="ur">یہاں اس کے شروع میں ${ax('⟨' + pw + '⟩')} ہے۔</span>`
         : !al ? `💡 Here it has no ${ax('⟨اَلْ⟩')}.<span class="ur">یہاں اس کے ساتھ ${ax('⟨اَلْ⟩')} نہیں ہے۔</span>`
         : `💡 Tap the word, like marking it in the book.<span class="ur">کتاب کی طرح لفظ پر نشان لگاؤ۔</span>`;
-      area.innerHTML = `<div class="gpanel qw-p">${tag(s, k, N)}
+      area.innerHTML = `<div class="gpanel qw-p">${fresh ? wordTag(s, before + k, all.length) : tag(s, k, N)}
         <div class="qprompt">🔎 Find the word in the ayah<span class="ur">آیت میں یہ لفظ تلاش کرو</span></div>
         <div class="qb-want"><span class="ar">${al ? w.a : w.b}</span><span class="ur">${esc(w.u)}</span><b>${esc(w.e)}</b></div>
         <div class="qb-ay${toks.join(' ').length > 44 ? ' long' : ''}" dir="rtl">${toks.map((t, i) => `<span class="ar qb-t" data-i="${i}">${t}</span>`).join(' ')}</div>
@@ -175,7 +192,7 @@ const QWords = (() => {
       $$('.qb-t', area).forEach(t => App.tap(t, () => {
         if (busy) return;
         if (!h.includes(+t.dataset.i)) { if (first) miss++; first = false; Sound.soft(); Speak.no(); App.vib([10, 40, 10]); wig(t); return; }
-        busy = true; $$('.qb-t', area).forEach(x => h.includes(+x.dataset.i) && x.classList.add('f'));
+        busy = true; $$('.qb-t', area).forEach(x => h.includes(+x.dataset.i) && x.classList.add('f')); (d.bw[s.id] = d.bw[s.id] || {})[w.i] = 1; App.save();
         $('#tip', area).innerHTML = `✅ Found it! <b>${esc(w.e)}</b><span class="ur">مل گیا! ${esc(w.u)}</span>`; $('#tip', area).classList.add('ok');
         Sound.good(); Speak.yes(); App.vib(20); W.celebrate(undefined, 50);
         if (first) { const rc = t.getBoundingClientRect(); App.flyStar(rc.left + rc.width / 2, rc.top); }
@@ -186,25 +203,25 @@ const QWords = (() => {
   }
 
   // ---------------- C: marks, the missing letter, make the word ----------------
-  function cItems(s) {
-    const used = new Set(), out = [];
-    ['mk', 'ms', 'mw', 'mk', 'ms', 'mw'].forEach(m => { const c = sh(s.w.map((x, i) => i).filter(i => !used.has(i) && okFor(m, s.w[i][1]))); if (c.length) { used.add(c[0]); out.push({ m, i: c[0] }); } });
-    return out;
-  }
+  // each word gets marks, missing letter or make the word in turn, as far as the word allows
+  function cItems(s, words) { let r = 0;
+    return words.map(i => { for (let t = 0; t < 3; t++) { const m = ROT[(r + t) % 3]; if (okFor(m, s.w[i][1])) { r = (r + t + 1) % 3; return { m, i }; } } }).filter(Boolean); }
   const TABS = [['mk', 'Marks'], ['ms', 'Missing letter'], ['mw', 'Make the word']];
-  function playC(s) {
-    const items = cItems(s), N = items.length; let k = 0, miss = 0;
+  function playC(s, only) {   // the next words of the set not done yet, like A and B
+    const d = QD(), got = d.cw[s.id] || {}, all = cPool(s), todo = all.filter(i => !got[i]), fresh = !only && todo.length > 0;
+    const items = only ? only.slice() : cItems(s, sh(fresh ? take(todo) : sh(all).slice(0, ROUND))), before = all.length - todo.length, N = items.length; let k = 0, miss = 0;
     const { area, dots } = shell(N);
     function next() {
       if (!area.isConnected) return;
-      if (k >= N) { const ni = Q.sets.indexOf(s) + 1, nx = Q.sets[ni];
-        return over('qc', String(s.id), miss, 'Marks and letters: done!', nx ? [nx.em + ' ' + nx.en, nx.ur] : null, nx && (() => play('qc', nx.id))); }
+      if (k >= N) { const left = all.filter(i => !(d.cw[s.id] || {})[i]).length, nx = Q.sets[Q.sets.indexOf(s) + 1];
+        return over('qc', String(s.id), miss, 'Marks and letters: done!' + (left ? ` ${left} more to go.` : ''),
+          left ? ['Next words', 'اگلے الفاظ'] : nx ? [nx.em + ' ' + nx.en, nx.ur] : null, left ? () => play('qc', s.id) : nx && (() => play('qc', nx.id)), () => playC(s, items)); }
       dots(k); const it = items[k], w = wd(s, it.i), cl = clusters(w.b), L = cl.map(c => c.l);
-      const head = `<div class="gpanel qw-p qc-p">${tag(s, k, N)}<div class="qc-tabs">${TABS.map(([m, t]) => `<span class="${m === it.m ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+      const head = `<div class="gpanel qw-p qc-p">${fresh ? wordTag(s, before + k, all.length) : tag(s, k, N)}<div class="qc-tabs">${TABS.map(([m, t]) => `<span class="${m === it.m ? 'on' : ''}">${t}</span>`).join('')}</div>`;
       const mean = (inner) => `<div class="qc-mean"><span class="ar" id="jn">${inner}</span><span class="ur">${esc(w.u)}</span><b>${esc(w.e)}</b></div>`;
       let boxMiss = false;
       const bad = el => { if (!boxMiss) { boxMiss = true; miss++; } Sound.soft(); Speak.no(); App.vib([10, 40, 10]); wig(el); };
-      const win = () => { $$('.sp-bx', area).forEach(b => b.classList.add('win')); const jn = $('#jn', area); jn.innerHTML = w.b; jn.classList.add('full');
+      const win = () => { (d.cw[s.id] = d.cw[s.id] || {})[w.i] = 1; App.save(); $$('.sp-bx', area).forEach(b => b.classList.add('win')); const jn = $('#jn', area); jn.innerHTML = w.b; jn.classList.add('full');
         Sound.good(); Speak.yes(); W.celebrate(undefined, 50); const r = $('.sp-boxes', area).getBoundingClientRect(); App.flyStar(r.left + r.width / 2, r.top);
         const tl = $('.sp-tiles', area) || $('.qc-mk', area); if (tl) tl.classList.add('gone'); k++; say({ lang: 'ar', ar: w.b, ur: w.u, en: w.e }, next); };
       if (it.m === 'mk') {   // put the marks: only letters with one زبر، زیر، پیش or جزم are asked; the rest are shown
@@ -256,11 +273,13 @@ const QWords = (() => {
 
   // ---------------- D: the keys ----------------
   const hlk = s => s.replace(/\[([^\]]+)\]/g, '<span class="qd-k">$1</span>');
+  // A key goes on from the question he stopped at (D.qw.dq, cleared when the key is finished); then it starts again with the rule card.
   function playD(id) {
-    const mix = id === 'mix', key = KB[id];
-    const qs = mix ? sh(Q.keys.flatMap(k => k.qs.map(q => ({ q, k })))).slice(0, 8) : key.qs.map(q => ({ q, k: key }));
-    const N = qs.length; let n = 0, miss = 0;
-    const { area, dots } = shell(N);
+    const mix = id === 'mix', key = KB[id], d = QD(); let dq = mix ? {} : (d.dq[id] = d.dq[id] || {});
+    let qs = mix ? sh(Q.keys.flatMap(k => k.qs.map((q, i) => ({ q, k, i })))).slice(0, 8) : key.qs.map((q, i) => ({ q, k: key, i })).filter(x => !dq[x.i]);
+    if (!mix && !qs.length) { dq = d.dq[id] = {}; qs = key.qs.map((q, i) => ({ q, k: key, i })); }
+    const total = mix ? qs.length : key.qs.length, off = total - qs.length, N = qs.length; let n = 0, miss = 0;
+    const { area, dots } = shell(total);
     const tipOf = k => `🔑 ${ax(k.tip[0])}<span class="ur">${ax(k.tip[1])}</span>`;
     function rule() {
       const ki = Q.keys.indexOf(key);
@@ -273,9 +292,9 @@ const QWords = (() => {
     }
     function next() {
       if (!area.isConnected) return;
-      if (n >= N) { const ni = Q.keys.indexOf(key) + 1, nx = !mix && Q.keys[ni];
+      if (n >= N) { const ni = Q.keys.indexOf(key) + 1, nx = !mix && Q.keys[ni]; if (!mix) { d.dq[id] = {}; App.save(); }
         return over('qd', id, miss, mix ? 'You know the keys!' : 'You know this key!', nx ? ['Next key', 'اگلا قاعدہ'] : null, nx && (() => play('qd', nx.id))); }
-      dots(n); const { q, k } = qs[n]; let first = true, busy = false;
+      dots(n + off); const { q, k, i: qi } = qs[n]; let first = true, busy = false;
       const ask = q.ask || { m: ['🔑 What does it mean?', 'اس کا مطلب کیا ہے؟'], p: ['Which one is it?', 'کون سا ہے؟'], g: ['Which word goes in the gap?', 'خالی جگہ میں کون سا لفظ آئے گا؟'], f: ['Find it in the ayah', 'آیت میں تلاش کرو'] }[q.t];
       const ref = q.r ? `<div class="qw-ref ar">${refAr(q.r)}</div>` : '';
       const meanH = q.m ? `<div class="qd-mean"><span class="ur">${esc(q.m[0])}</span><small>${esc(q.m[1])}</small></div>` : '';
@@ -288,11 +307,11 @@ const QWords = (() => {
         body = `${q.t === 'g' ? `<div class="qd-ph ar">${phr}</div>${ref}` : q.ar ? `<div class="qd-ph ar sm">${q.ar}</div>` : ''}${meanH}
           <div class="opts qd-po${ch.length === 2 ? ' g2' : ''}">${opts.map(j => `<div class="opt" data-j="${j}"><span class="ar">${ch[j]}</span></div>`).join('')}</div>`;
       } else { const ws = q.ar.split(' '); body = `${meanH}<div class="qb-ay" dir="rtl">${ws.map((t, i) => `<span class="ar qb-t" data-i="${i}">${t}</span>`).join(' ')}</div>${ref}`; }
-      area.innerHTML = `<div class="gpanel qw-p qd-p"><span class="sp-tag qw-tag">${k.em} ${ax(k.en)} · ${n + 1} of ${N}</span>
+      area.innerHTML = `<div class="gpanel qw-p qd-p"><span class="sp-tag qw-tag">${k.em} ${ax(k.en)} · ${n + off + 1} of ${total}</span>
         <div class="qprompt">${ax(ask[0])}<span class="ur">${ax(ask[1])}</span></div>${body}<div class="qw-tip" id="tip">${tipOf(k)}</div></div>`;
       if (q.t === 'p' || q.t === 'g') App.fitIn(area, '.qd-po .opt .ar', 20);
       const good = (el, sayO) => {
-        busy = true; Sound.good(); Speak.yes(); App.vib(20); W.celebrate(undefined, 50);
+        busy = true; Sound.good(); Speak.yes(); App.vib(20); W.celebrate(undefined, 50); if (!mix) { dq[qi] = 1; App.save(); }
         if (first) { const rc = el.getBoundingClientRect(); App.flyStar(rc.left + rc.width / 2, rc.top); }
         if (q.ok) { const t = $('#tip', area); t.innerHTML = `✅ <span class="ar tar">${q._ch ? q._ch[0] : ''}</span> = ${esc(q.ok[1])}<span class="ur">${esc(q.ok[0])}</span>`; t.classList.add('ok'); }
         n++; if (sayO) say(sayO, next); else setTimeout(() => area.isConnected && next(), 1700);
@@ -306,7 +325,7 @@ const QWords = (() => {
       else $$('.qb-t', area).forEach(t => App.tap(t, () => { if (busy) return; if (!q.h.includes(+t.dataset.i)) return bad(t);
         $$('.qb-t', area).forEach(x => q.h.includes(+x.dataset.i) && x.classList.add('f')); good(t, null); }));
     }
-    if (mix) next(); else rule();
+    if (mix || off) next(); else rule();   // going on in the middle of a key: straight to the next question
   }
 
   // ---------------- well done ----------------
