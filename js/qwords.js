@@ -2,7 +2,8 @@
 // The parent sent Volume 1 of a book (معلم القرآن، یونٹ 1): "Don't add these as book. I want this add activities. Kid solve these".
 // Four picture ideas were shown (shots/book_ideas.jpg); the parent chose all four, on the Games page and in the journey,
 // and "Leave them out" for words that are not right for a 6-year-old (the list is in the build tool words.py, and was sent to the parent):
-//   A  ✂️ take off اَلْ: without it the word is an Urdu word he already knows; pick it (6 words a round);
+//   A  ✂️ take off اَلْ: without it the word is an Urdu word he already knows; pick it (6 words a round). The word without اَلْ
+//      has tanween (حَرَامٌ، كَعْبَةٌ، حَقٌّ; هَادٍ; none on تَقْوٰی، دُنْيَا، اَكْثَرُ، رَحْمٰنُ): the parent, 2 Dec: "Can you add تنوین when remove ال";
 //   B  🔎 find the word in a real ayah (Tanzil Indo-Pak text), like marking it in the book;
 //   C  ✏️ marks (زبر زیر پیش جزم), the missing letter, make the word from its letters;
 //   D  🔑 the keys of lessons 10 to 19: a rule card, then 6 questions (and all keys mixed).
@@ -99,7 +100,7 @@ const QWords = (() => {
   }
   function tipA(w) {
     const t = w.u.slice(-1);
-    if (/ة$/.test(w.b) && (t === 'ت' || t === 'ہ')) return `💡 At the end ${ax('⟨ة⟩')}: Urdu writes <span class="ur ui">${t}</span> (<span class="ur ui">${esc(w.u)}</span>).<span class="ur">آخر میں ${ax('⟨ة⟩')} ہے، اردو میں ${t} لکھتے ہیں۔</span>`;
+    if (/ة[\u064B-\u0652]*$/.test(w.b) && (t === 'ت' || t === 'ہ')) return `💡 At the end ${ax('⟨ة⟩')}: Urdu writes <span class="ur ui">${t}</span> (<span class="ur ui">${esc(w.u)}</span>).<span class="ur">آخر میں ${ax('⟨ة⟩')} ہے، اردو میں ${t} لکھتے ہیں۔</span>`;
     return `💡 Without ${ax('⟨اَلْ⟩')} it is an Urdu word you already know!<span class="ur">یہ وہی اردو لفظ ہے جو آپ پہلے سے جانتے ہو!</span>`;
   }
   function playA(s, r) {
