@@ -245,7 +245,6 @@ const QWords = (() => {
         <div class="qd-kt">${key.em} ${ax(key.en)}</div>
         <div class="qd-rule">${ax(key.rule[0])}<span class="ur">${ax(key.rule[1])}</span></div>
         <div class="qd-ex">${key.ex.map(([a, u, e]) => `<div class="qd-exr"><span class="ar">${a}</span><span class="qd-em"><span class="ur">${esc(u)}</span><small>${esc(e)}</small></span></div>`).join('')}</div>
-        <div class="qd-keys">${Q.keys.map(k => `<span class="${k === key ? 'on' : ''}">${ax(k.chip)}</span>`).join('')}</div>
         <button class="btn green qd-go" id="go"><span class="bi">▶</span>${App.twoLine("Let's go", 'شروع کرو')}</button></div>`;
       App.tap($('#go', area), () => { Sound.pop(); next(); });
     }
