@@ -1,5 +1,6 @@
 // ================= QURAN WORDS: activities from the parent's book (2 Dec) =================
-// The parent sent Volume 1 of a book (معلم القرآن، یونٹ 1): "Don't add these as book. I want this add activities. Kid solve these".
+// The parent sent Volume 1 of a book: "Don't add these as book. I want this add activities. Kid solve these". The app never shows
+// the book's name or its lesson numbers (the parent, 2 Dec, asked not to mention the book name).
 // Four picture ideas were shown (shots/book_ideas.jpg); the parent chose all four, on the Games page and in the journey (since 2 Dec
 // evening its own section, 💡 Understand the Quran · قرآن سمجھو, on the Let's learn page),
 // and "Leave them out" for words that are not right for a 6-year-old (the list is in the build tool words.py, and was sent to the parent):
@@ -83,11 +84,11 @@ const QWords = (() => {
         <div class="ar qwt-ar">${sample}</div><div class="bar"><i style="width:${done / all * 100}%"></i></div></div>
         <div class="cnt">${done}<span>/${all}</span></div></div>`; };
     const keyTile = (k, i) => { const c = SETC[(i + 3) % SETC.length];
-      return `<div class="world qwt qwk" data-k="${k.id}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}"><div class="ic">${k.em}</div><div class="wt"><div class="nm">${ax(k.en)}</div><div class="ur">${ax(k.ur)}</div><div class="qwt-n">Key ${i + 1} · book lesson ${i + 10}</div></div><div class="cnt">${cnt(d.dq[k.id]) ? `${cnt(d.dq[k.id])}<span>/${k.qs.length}</span>` : `<small>${starTxt(d.d[k.id])}</small>`}</div></div>`; };
+      return `<div class="world qwt qwk" data-k="${k.id}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}"><div class="ic">${k.em}</div><div class="wt"><div class="nm">${ax(k.en)}</div><div class="ur">${ax(k.ur)}</div><div class="qwt-n">Key ${i + 1}</div></div><div class="cnt">${cnt(d.dq[k.id]) ? `${cnt(d.dq[k.id])}<span>/${k.qs.length}</span>` : `<small>${starTxt(d.d[k.id])}</small>`}</div></div>`; };
     const tiles = id === 'qd' ? Q.keys.map(keyTile).join('') + `<div class="world qwt qwk" data-k="mix" style="--c:#5F6B76;--l:#F1F4F7;--d:#26323D"><div class="ic">🎲</div><div class="wt"><div class="nm">All keys mixed</div><div class="ur">سب ملا کر</div><div class="qwt-n">8 questions</div></div><div class="cnt"><small>${starTxt(d.d.mix)}</small></div></div>`
       : Q.sets.map(setTile).join('');
     const el = App.screen(`<div class="top">${App.backBtn()}<div class="chip title-chip">${a.em} ${ax(a.en)}</div><div class="grow"></div>${App.starChip()}</div>
-      <div class="list snlist elist qwlist"><div class="qw-book">📗 From your book · <span class="ur">معلم القرآن، یونٹ ۱</span></div><div class="wgrid">${tiles}</div></div>`, 'wide');
+      <div class="list snlist elist qwlist"><div class="wgrid">${tiles}</div></div>`, 'wide');
     App.tap($('#back', el), () => App.Nav.back());
     $$('.qwt', el).forEach(t => App.tap(t, () => { const k = t.dataset.k; App.Nav.go(() => play(id, k), 'qwgame'); }));
   }
@@ -283,7 +284,7 @@ const QWords = (() => {
     const tipOf = k => `🔑 ${ax(k.tip[0])}<span class="ur">${ax(k.tip[1])}</span>`;
     function rule() {
       const ki = Q.keys.indexOf(key);
-      area.innerHTML = `<div class="gpanel qw-p qd-card"><span class="sp-tag qw-tag">🔑 Key ${ki + 1} of ${Q.keys.length} · book lesson ${ki + 10}</span>
+      area.innerHTML = `<div class="gpanel qw-p qd-card"><span class="sp-tag qw-tag">🔑 Key ${ki + 1} of ${Q.keys.length}</span>
         <div class="qd-kt">${key.em} ${ax(key.en)}</div>
         <div class="qd-rule">${ax(key.rule[0])}<span class="ur">${ax(key.rule[1])}</span></div>
         <div class="qd-ex">${key.ex.map(([a, u, e]) => `<div class="qd-exr"><span class="ar">${a}</span><span class="qd-em"><span class="ur">${esc(u)}</span><small>${esc(e)}</small></span></div>`).join('')}</div>
