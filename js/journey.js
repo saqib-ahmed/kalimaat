@@ -118,10 +118,12 @@ const Journey = (() => {
     const enSide = weave(TALES.filter(t => t.lang === 'en' || t.lang === 'both').map(t => ({ k: 't', id: t.id, lang: 'en' })),
       Spell.G.map(g => ({ k: 'p', id: g.id, lang: 'en' })).concat([{ k: 'pg', id: 'spell', lang: 'en' }, { k: 'pg', id: 'miss', lang: 'en' }]));
     E.push(...weave(track('en'), enSide)); A.push(...track('ar'));
-    const N = lv.length, side = lv.map(() => ({ E: [], M: [], A: [], S: [] }));
+    // 📖 Quran words from the parent's book (2 Dec): each set's rounds, its ayah finds and its marks, then the keys, in the book's order
+    const QW = typeof QWords !== 'undefined' ? QWords.track() : [];
+    const N = lv.length, side = lv.map(() => ({ E: [], M: [], A: [], S: [], Q: [] }));
     const spread = (items, a, b, t) => items.forEach((it, j) => side[Math.min(N - 1, a + Math.floor(j * (b - a + 1) / items.length))][t].push(it));
     const liOf = id => (lv.find(L => L.id === id) || { li: 0 }).li;
-    spread(E, 1, N - 1, 'E'); spread(M, 2, N - 2, 'M'); spread(S, 3, N - 3, 'S'); spread(A, liOf('pron2'), N - 1, 'A');
+    spread(E, 1, N - 1, 'E'); spread(M, 2, N - 2, 'M'); spread(S, 3, N - 3, 'S'); spread(A, liOf('pron2'), N - 1, 'A'); spread(QW, liOf('sky1'), N - 1, 'Q');
     // which word game: the simulated learned words at that point decide what can open (the real ones can only be more)
     const D = App.D, realL = D.learned, sim = {}, last = []; let rp = 0;
     const openSim = g => { try { if (g === 'ayah') return App.learnedWords().filter(w => w.ayah && !w.parts).length >= 4; return Games.isOpen(g); } catch (e) { return false; } };
@@ -133,7 +135,7 @@ const Journey = (() => {
     const learnSim = id => { sim[id] = { t: 0, s: 1 }; const t = tail(id); if (t) sim[t] = { t: 0, s: 1 }; };
     try {
       lv.forEach(L => {
-        const n = L.words.length, sd = side[L.li], mix = [], tr = [sd.E, sd.M, sd.A, sd.S];
+        const n = L.words.length, sd = side[L.li], mix = [], tr = [sd.E, sd.M, sd.A, sd.S, sd.Q];
         for (let r = 0; tr.some(t => t.length > r); r++) tr.forEach(t => { if (t[r]) mix.push(t[r]); });
         const nG = n >= 7 ? 2 : 1, after = {}, put = (p, s) => (after[p] = after[p] || []).push(s);
         for (let g = 0; g < nG; g++) put(Math.ceil((g + 1) * n / (nG + 1)), { k: 'g', slot: g });
@@ -214,6 +216,7 @@ const Journey = (() => {
       case 'p': { const g = Spell.G.find(x => x.id === s.id); return { em: '🔡', en: 'Spell: ' + g.en + ' · ' + L(s.lang), v: 'Spelling', vu: 'ہجے', kind: 'p' }; }
       case 'pg': return { em: s.id === 'spell' ? '🔤' : '🧩', en: (s.id === 'spell' ? 'Spell it!' : 'Missing letter') + ' · ' + L(s.lang), v: 'Spelling game', vu: 'ہجے کا کھیل', kind: 'g' };
       case 'q': return { em: '🏆', en: 'Level quiz', ur: 'امتحان', v: 'Quiz', vu: 'امتحان', kind: 'q' };
+      case 'qa': case 'qb': case 'qc': case 'qd': return QWords.info(s);
     }
     return { em: '⭐', en: '' };
   }
@@ -235,6 +238,7 @@ const Journey = (() => {
       case 'p': return [() => Spell.group(s.id, s.lang), 'spgroup'];
       case 'pg': return [() => Spell.game(s.id, s.lang), 'spgame'];
       case 'q': return [() => quiz(s.li), 'jquiz'];
+      case 'qa': case 'qb': case 'qc': case 'qd': return [() => QWords.play(s.k, s.id), 'qwgame'];
     }
   }
   // open a step: the road of its level goes underneath, so finishing (or back) comes back to the road
@@ -299,7 +303,7 @@ const Journey = (() => {
     if (s.k === 'n') return `<b>${f.v}</b> <small>${f.tag}</small>`;
     return `<b>${esc(f.v)}</b><small>${esc(f.en || '')}${f.ar ? ` <span class="ar">${f.ar}</span>` : ''}</small>`; }
   const KINDS = [['w', '📖', 'Learn the words', 'الفاظ سیکھو'], ['st', '🌙', 'Read the stories', 'کہانیاں پڑھو'], ['g', '🎮', 'Play the games', 'کھیل کھیلو'], ['e', '🔤', 'English', 'انگریزی'],
-    ['n', '✏️', 'Make sentences', 'جملے بناؤ'], ['m', '🧮', 'Maths', 'ریاضی'], ['c', '🔬', 'Science', 'سائنس'], ['p', '🔡', 'Spelling', 'ہجے']];
+    ['n', '✏️', 'Make sentences', 'جملے بناؤ'], ['m', '🧮', 'Maths', 'ریاضی'], ['c', '🔬', 'Science', 'سائنس'], ['p', '🔡', 'Spelling', 'ہجے'], ['qw', '📗', 'Quran words', 'قرآنی الفاظ']];
   function checklist(L) {
     const rows = KINDS.map(([k, em, en, ur]) => { const ss = L.stops.filter(s => info(s).kind === k); if (!ss.length) return '';
       const d = ss.filter(isDone).length, all = d === ss.length;
