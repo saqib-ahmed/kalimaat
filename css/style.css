@@ -1925,3 +1925,11 @@ body.thinking .scr .bottom,body.thinking .scr .gwrap,body.thinking .scr .sn-card
 .cards.secs .sc.sec .ur{font-size:17px}
 .cards.qwhub .sc.qwc{min-height:190px}
 @media (max-height:700px) and (max-width:899px){ .cards.secs .sc.sec{min-height:118px;padding:8px 6px}.cards.secs .sc.sec .em{font-size:36px} }
+
+/* a finished set or key keeps its ✓ (2 Dec) */
+.qwt .cnt .qw-ok{color:#2E9E4F;font-size:20px;margin-right:4px}
+.qw-done .qw-big{font-size:64px;line-height:1.1;margin-top:6px}
+.qw-done .qd-kt .ur{display:block;font-size:18px;line-height:2;font-weight:400;color:#5B47B5}
+.qw-dn{font-size:20px;font-weight:800;color:#2E7D32;margin:2px 0}
+.qw-sub{font-size:16px;font-weight:700;color:#2E7D32;margin:6px 0 12px}
+.qw-sub .ur{display:block;font-size:16px;line-height:2;font-weight:400}
