@@ -199,7 +199,7 @@ const App = (() => {
   let onCanvasTap = null;
   function home(opts = {}) {
     touchStreak(); W.setShift(0.06); SC.garden(learnedIds(), opts);
-    const n = learnedIds().length, canPlay = n >= 2;
+    const n = learnedIds().length, canPlay = !GAMES_LOCK || n >= 2;
     const el = screen(`
       ${Speak.gardenHTML()}<div class="top"><div class="logo"><b>Kalimaat</b><span class="ar">كَلِمَات</span></div><div class="grow"></div>
         <div class="chip sun">${ICON.sun}<b>${D.streak.n}</b></div>${starChip()}<button class="rbtn" id="gear" aria-label="Parent corner">${ICON.gear}</button></div>
@@ -247,6 +247,7 @@ const App = (() => {
   // Level 2 opens after 60 Level 1 words (or with the grown-up "open all words" setting)
   const L2_NEED = 60;
   const l1Count = () => WORDS.filter(w => WORLDS[w.w].sec !== 'l2' && D.learned[w.id]).length;
+  const GAMES_LOCK = false; // testing (2 Dec, the parent: "Open for me. It's lock"): the Games page opens with no words learned; set true to need 2 words again
   const L2_LOCK = false; // testing: Level 2 open for everyone; set true to lock it again until 60 words
   const l2Open = () => !L2_LOCK || !!D.set.unlock || l1Count() >= L2_NEED;
   // ================= LEVEL PICKER =================
