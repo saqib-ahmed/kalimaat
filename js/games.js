@@ -254,6 +254,10 @@ const Games = (() => {
   }
 
   // ================= ANSWER BACK: reply to Abbu, or say the right phrase for the moment =================
+  // the moment's picture must not show the answer: the parent's "Thank you" picture for شُكْرًا; pictures whose bubble has the
+  // Arabic answer (اَلسَّلَامُ عَلَيْكُمْ …) show the drawn scene until an English one comes (2 Dec)
+  const BUBBLE_AR = { t_salam: 1, t_wasalam: 1, t_shukran: 1, t_afwan: 1 };
+  const sitPic = id => SC.hasPhoto('sit_' + id) ? SC.thumb('sit_' + id) : SC.thumb(id, BUBBLE_AR[id] ? { scene: true } : null);
   function reply(g) {
     bg2d(); const { area } = App.gameShell(g); const items = shuffle(replyItems()); let round = 0, miss = 0;
     const pairs = items.filter(i => i.kind === 'pair'), situ = items.filter(i => i.kind === 'situ');
@@ -268,7 +272,7 @@ const Games = (() => {
            <div class="talkq"><div class="tp"><div class="bub ar">${WORD[it.p.a].ar}</div><img src="${SC.thumb('ab')}" alt=""></div><div class="tp"><div class="bub ar me" id="mine">؟</div><img src="${SC.thumb('walad')}" alt=""></div></div>
            <div class="tctx mn">${it.p.en}<span class="urx"> · <span class="ur">${it.p.ur}</span></span></div>`
         : `<div class="qprompt">What do you say?<span class="ur">تم کیا کہو گے؟</span></div>
-           <img class="sitp" src="${SC.thumb(it.id)}" alt=""><div class="tctx big mn">${GD.reply.situ[it.id][0]}<span class="ur">${GD.reply.situ[it.id][1]}</span></div>`;
+           <img class="sitp" src="${sitPic(it.id)}" alt=""><div class="tctx big mn">${GD.reply.situ[it.id][0]}<span class="ur">${GD.reply.situ[it.id][1]}</span></div>`;
       area.innerHTML = `<div class="gpanel" style="margin-top:auto">${top}<div class="opts col" style="margin-top:8px">${opts.map(o => `<div class="opt" data-id="${o.id}"><span class="ar">${o.ar}</span></div>`).join('')}</div>
         <div class="gmean mn" id="rm"><span class="ur">${ans.ur}</span><span class="e">${ans.en}</span></div><div class="hint">${round} / ${list.length}</div></div>`;
       let first = true;
