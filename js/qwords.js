@@ -112,16 +112,30 @@ const QWords = (() => {
     if (/ة[\u064B-\u0652]*$/.test(w.b) && (t === 'ت' || t === 'ہ')) return `💡 At the end ${ax('⟨ة⟩')}: Urdu writes <span class="ur ui">${t}</span> (<span class="ur ui">${esc(w.u)}</span>).<span class="ur">آخر میں ${ax('⟨ة⟩')} ہے، اردو میں ${t} لکھتے ہیں۔</span>`;
     return `💡 Without ${ax('⟨اَلْ⟩')} it is an Urdu word you already know!<span class="ur">یہ وہی اردو لفظ ہے جو آپ پہلے سے جانتے ہو!</span>`;
   }
-  function playA(s, r) {
-    const d = QD(), free = r == null; if (free) r = (d.ap[s.id] || 0) % nRounds(s);
-    const list = sh(roundOf(s, r)), N = list.length, id = s.id + '.' + r; let k = 0, miss = 0;
+  // Free play goes on from where he stopped (the parent, 2 Dec: "I covered 4 words in اسلام کے الفاظ. When I goes back, it start
+  // from 1st word. This is not good"): a round is the next 6 words of the set he hasn't done yet, in the book's order; a word
+  // counts as done as soon as he gets it, so leaving in the middle loses nothing. Once every word is done, rounds go round the set again.
+  // The journey's rounds stay fixed (round r of the set). `only`: play exactly these words again (the Again button).
+  function playA(s, r, only) {
+    const d = QD(), free = r == null, got = d.a[s.id] || {};
+    let list, fresh = false;
+    if (only) list = only.slice();
+    else if (!free) list = roundOf(s, r);
+    else { const todo = s.w.map((x, i) => i).filter(i => !got[i]);
+      if (todo.length) { list = todo.slice(0, todo.length - ROUND < 3 ? todo.length : ROUND); fresh = true; }   // no round of 1 or 2 at the end
+      else { r = (d.ap[s.id] || 0) % nRounds(s); list = roundOf(s, r); } }
+    const before = Object.keys(got).length, N = list.length, id = free ? s.id + '.free' : s.id + '.' + r; let k = 0, miss = 0;
+    const order = sh(list.slice());
     const { area, dots } = shell(N);
+    const tagA = k => fresh ? `<span class="sp-tag qw-tag">${s.em} ${esc(s.en)} · word ${Math.min(before + k + 1, s.w.length)} of ${s.w.length}</span>` : tag(s, k, N);
     function next() {
       if (!area.isConnected) return;
-      if (k >= N) { if (free) d.ap[s.id] = (r + 1) % nRounds(s);
-        return over('qa', id, miss, `You read ${N} Quran words!`, ['Next words', 'اگلے الفاظ'], () => play('qa', s.id)); }
-      dots(k); const w = wd(s, list[k]), opts = sh([w.i].concat(distract(s, w.i, 2))); let first = true, busy = false;
-      area.innerHTML = `<div class="gpanel qw-p">${tag(s, k, N)}
+      if (k >= N) { if (free && !fresh && !only) d.ap[s.id] = (r + 1) % nRounds(s);
+        const left = s.w.filter((x, i) => !(d.a[s.id] || {})[i]).length;
+        return over('qa', id, miss, `You read ${N} Quran words!` + (left ? ` ${left} more to go.` : ''), ['Next words', 'اگلے الفاظ'], () => play('qa', s.id),
+          free ? () => playA(s, null, list) : null); }
+      dots(k); const w = wd(s, order[k]), opts = sh([w.i].concat(distract(s, w.i, 2))); let first = true, busy = false;
+      area.innerHTML = `<div class="gpanel qw-p">${tagA(k)}
         <div class="qprompt">✂️ Take off ${ax('⟨اَلْ⟩')} · which Urdu word is it?<span class="ur">یہ اردو کا کون سا لفظ ہے؟</span></div>
         <div class="qa-big" dir="rtl"><span class="ar qa-full">${w.a}</span><span class="qa-arr">←</span><span class="ar qa-bare">${w.b}</span><span class="ar qa-al">اَلْ</span></div>
         <div class="qa-opts">${opts.map(j => `<div class="qa-o" data-j="${j}"><span class="ur">${esc(s.w[j][2])}</span><small>${esc(s.w[j][3])}</small></div>`).join('')}</div>
@@ -296,7 +310,7 @@ const QWords = (() => {
   }
 
   // ---------------- well done ----------------
-  function over(kind, id, miss, msg, nextLbl, nextFn) {
+  function over(kind, id, miss, msg, nextLbl, nextFn, again) {
     if (!document.getElementById('gw')) return;   // the child already left
     const d = QD(), stars = miss <= 1 ? 3 : miss <= 3 ? 2 : 1;
     if (kind !== 'qa') { const o = d[kind[1]]; if (stars > (o[id] || 0)) o[id] = stars; }
@@ -304,7 +318,7 @@ const QWords = (() => {
     const m = App.modal(`<div class="big-praise"><div class="e mxcheer">${cheer()}</div>${App.starsRow(stars)}<div class="sub" style="color:#2E7D32;font-weight:700">${msg}</div></div>
       <div class="go-col">${nextFn ? `<button class="btn green" id="nx"><span class="bl"><b>${esc(nextLbl[0])}</b><small class="ur">${esc(nextLbl[1])}</small></span><span class="ni">${App.ICON.next}</span></button>` : ''}
       <div class="row"><button class="btn white" id="ag"><span class="bi">🔁</span>${App.twoLine('Again', 'دوبارہ')}</button><button class="btn orange" id="bk"><span class="bi">💡</span>${App.twoLine('Quran', 'قرآن سمجھو')}</button></div></div>`);
-    App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => play(kind, id), 'qwgame'); });
+    App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(again || (() => play(kind, id)), 'qwgame'); });
     App.tap($('#bk', m), () => { App.closeModal(); App.Nav.back(); });
     if (nextFn) App.tap($('#nx', m), () => { App.closeModal(); App.Nav.swap(nextFn, 'qwgame'); });
     App.jrEnd(kind, id, m);   // 🗺️ the journey
