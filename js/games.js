@@ -2,7 +2,7 @@
 const Games = (() => {
   const { T, E, P, M, B, G, mesh, V } = W;
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  // 🗣️ Say it after a right answer (25 Nov, js/speak.js): he says the word or sentence he just found, then the next question.
+  // 🗣️ Say it after a right answer (25 Nov) was removed 5 Dec at the parent's request: Speak.say() now goes on at once.
   // Not in the games with several answers on one board (picture match, pairs, bloom, memory, Same in Arabic) or the moving 3D games.
   const strip2 = s => (s || '').replace(/[\[\]]/g, '');
   const sayO = w => ({ lang: 'ar', ar: w.ar, en: App.arOnly() ? '' : strip2(w.en), ur: App.arOnly() || App.noUrdu() ? '' : strip2(w.ur), pic: SC.thumb(w.id) });

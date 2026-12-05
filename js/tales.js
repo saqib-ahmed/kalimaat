@@ -99,7 +99,7 @@ const Tales = (() => {
         w.classList.add('on'); w.insertAdjacentHTML('beforeend', `<span class="tl-bub">${esc(p.g[+w.dataset.k])}</span>`); Sound.pop();
       }));
     }
-    // 🗣️ Say it (25 Nov, js/speak.js): before Next, he reads the page's sentence out loud (once per page)
+    // 🗣️ Say it (25 Nov) removed 5 Dec: Speak.mode() is always off, so Next turns the page
     const said = new Set();
     const advance = () => { if (!el.isConnected) return; if (i < n - 1) { i++; render(); Sound.whoosh(); } else ask(el, t, lang, 0, { miss: 0 }); };
     App.tap($('#nx', el), () => { const p = t.pages[i], clean = x => (x || '').replace(/[\[\]]/g, '');

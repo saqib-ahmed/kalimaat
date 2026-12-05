@@ -123,7 +123,7 @@ const Spell = (() => {
       if (ar) { jn.innerHTML = `${arOf(id)}`; jn.classList.add('full'); if (q) q.innerHTML = `<b class="sp-en">${SW[id].en}</b> ✓`; }
       else q.innerHTML = `<b class="sp-word">${SW[id].en}</b> ✓`;
       $('#tl', cd).classList.add('gone');
-      // 🗣️ Say it (25 Nov, js/speak.js): he says the word he spelled, then the next word
+      // 🗣️ Say it (25 Nov) removed 5 Dec: Speak.say() goes straight to the next word
       k++; setTimeout(() => { if (!cd.isConnected) return; Speak.say({ lang, ar: arOf(id), en: SW[id].en, pic: src(SW[id].pic) }, word); }, 1300);
     }
     function over() {

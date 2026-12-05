@@ -183,7 +183,7 @@ const Sent = (() => {
             if (jrHere) return Journey.next();   // 🗺️ the journey's next step (2 Dec)
             if (nextR) App.Nav.swap(() => lesson(nextR.id, lang), 'snles'); else App.Nav.back();
           };
-          // 🗣️ Say it (25 Nov, js/speak.js): he reads the finished sentence out loud before the next one
+          // 🗣️ Say it (25 Nov) removed 5 Dec: Speak.mode() is always off, so Next goes on
           App.tap($('#nx', cd), () => { if (typeof Speak !== 'undefined' && Speak.mode() !== 'off' && !s.said) { s.said = true; Speak.say(ar ? { lang, ar: plain(r, 'ar'), en: r.aen, tag: 'Read it out loud!' } : { lang, en: plain(r, 'en'), tag: 'Read it out loud!' }, go); } else go(); });
           return;
         }

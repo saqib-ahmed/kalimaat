@@ -38,7 +38,7 @@ const App = (() => {
 
   // ---------- saved progress ----------
   const KEY = 'kalimaat-v1';
-  const def = () => ({ learned: {}, eng: {}, stars: 0, seen: {}, best: {}, streak: { last: '', n: 0 }, time: { day: '', ms: 0 }, set: { lang: 'ur', langs: 'all', sfx: true, q: 'auto', limit: 0, unlock: false, name: '', say: 'mic', think: true } });   // say / think: 25 Nov (js/speak.js)
+  const def = () => ({ learned: {}, eng: {}, stars: 0, seen: {}, best: {}, streak: { last: '', n: 0 }, time: { day: '', ms: 0 }, set: { lang: 'ur', langs: 'all', sfx: true, q: 'auto', limit: 0, unlock: false, name: '', think: true } });   // think: 25 Nov (js/speak.js); 'say' (Say it) removed 5 Dec
   let D = def();
   function load() { try { const s = localStorage.getItem(KEY); if (s) { const o = JSON.parse(s); D = Object.assign(def(), o); D.set = Object.assign(def().set, o.set || {}); if (!D.set.qv) { if (D.set.q === 'high') D.set.q = 'auto'; D.set.qv = 2; } Object.keys(D.learned).forEach(k => { if (!WORD[k]) delete D.learned[k]; }); } } catch (e) {} }
   function save() { if (window.__kalimaatRestoring) return; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }   // no saving while a progress code is being restored (pwa.js)
@@ -377,19 +377,12 @@ const App = (() => {
   // ================= LESSON =================
   function lesson(id, o = {}) { const h = pairHead(WORD[id]);
     if (h) { const t2 = WORD[h.opp], same = !!(h.ayah && t2.ayah && h.ayah.ref === t2.ayah.ref);
-      const st = { w: h, w2: t2, pair: true, stars: 1, steps: ['learn'].concat(sayOn() ? ['say'] : [], same ? ['quran'] : ['quran', 'quran2']), i: 0 }; st.steps.push('q1', 'q2b', 'reward');
+      const st = { w: h, w2: t2, pair: true, stars: 1, steps: ['learn'].concat(same ? ['quran'] : ['quran', 'quran2']), i: 0 }; st.steps.push('q1', 'q2b', 'reward');
       SC.word('pr_' + h.id); return stepTo(st, 0); }
-    const w = WORD[id]; const st = { w, stars: 1, steps: (w.sent ? ['learn', 'sent'] : ['learn']).concat(sayOn() ? ['say'] : [], ['quran']), i: 0 }; if (w.story && !D.seen[w.story] && !o.jr) st.steps.push('story'); /* in the journey the story is its own step */ st.steps.push('q1', 'q2', 'reward'); SC.word(w.sing && WORD[w.sing] ? 'sp_' + id : id); stepTo(st, 0); }
+    const w = WORD[id]; const st = { w, stars: 1, steps: (w.sent ? ['learn', 'sent'] : ['learn']).concat(['quran']), i: 0 }; if (w.story && !D.seen[w.story] && !o.jr) st.steps.push('story'); /* in the journey the story is its own step */ st.steps.push('q1', 'q2', 'reward'); SC.word(w.sing && WORD[w.sing] ? 'sp_' + id : id); stepTo(st, 0); }
   function lessonTop(st) { const n = st.steps.length - 1; let s = ''; for (let i = 0; i < n; i++) s += `<span class="${i < st.i ? 'done' : i === st.i ? 'on' : ''}"></span>`; return `<div class="top">${backBtn('x', ICON.home)}<div class="steps">${s}</div>${starChip()}</div>`; }
-  // 🗣️ Say it (25 Nov, js/speak.js): after Learn, he says the word (both words of a pair) out loud, then the Quran ayah
-  const sayOn = () => typeof Speak !== 'undefined' && Speak.mode() !== 'off';
-  function stepSay(st) { W.setShift(0.2);
-    const ws = st.pair ? [st.w, st.w2] : [st.w], m = !arOnly();
-    const o = { lang: 'ar', ar: ws.map(w => w.ar).join(' · '), en: m ? ws.map(w => w.en).join(' · ') : '', ur: m && !noUrdu() ? ws.map(w => w.ur).join(' · ') : '' };
-    const el = screen(`${lessonTop(st)}<div class="bottom"><div class="card sy-step">${Speak.cardHTML(o)}</div></div>`); bindTop(el, st); fitUI(el);
-    Speak.bindCard(el, o, () => el.isConnected && nextStep(st));
-  }
-  function stepTo(st, i) { st.i = i; ({ learn: stepLearn, sent: stepSent, say: stepSay, quran: stepQuran, quran2: s => stepQuran(s, s.w2), story: stepStory, q1: stepQ1, q2: stepQ2, q2b: s => stepQ2(s, s.w2), reward: stepReward })[st.steps[i]](st); }
+  // 🗣️ Say it (25 Nov) was a step after Learn: he said the word out loud. 5 Dec: removed at the parent's request (js/speak.js).
+  function stepTo(st, i) { st.i = i; ({ learn: stepLearn, sent: stepSent, quran: stepQuran, quran2: s => stepQuran(s, s.w2), story: stepStory, q1: stepQ1, q2: stepQ2, q2b: s => stepQ2(s, s.w2), reward: stepReward })[st.steps[i]](st); }
   const nextStep = st => stepTo(st, st.i + 1);
   function bindTop(el, st) { tap($('#x', el), () => Nav.back()); }
   const nextBtn = (id = 'go', label = 'Next', ur = 'آگے') => `<button class="btn green" id="${id}">${twoLine(label, ur)}<span class="ni">${ICON.next}</span></button>`;
@@ -565,7 +558,6 @@ const App = (() => {
       <div class="prow"><div><label>Sound effects</label></div>${seg('sfx', [[true, 'On'], [false, 'Off']])}</div>
       <div class="prow"><div><label>Graphics</label><div class="sub">Saver is lightest for older computers</div></div>${seg('q', [['auto', 'Auto'], ['high', 'Best'], ['low', 'Saver']])}</div>
       <div class="prow"><div><label>Daily play time</label></div>${seg('limit', [[0, 'Off'], [10, '10m'], [20, '20m'], [30, '30m']])}</div>
-      <div class="prow lrow"><div><label>🗣️ Say it</label><div class="sub">After learning a word, a right answer, a spelled word, a story page or a sentence, he says it out loud. 🎤 lights 5 stars while he speaks (it hears that he spoke, not the word). A grown-up can always tap ✓.</div></div>${seg('say', [['mic', '🎤 Microphone'], ['grown', '👨‍👩‍👦 Grown-up ✓'], ['off', 'Off']])}</div>
       <div class="prow"><div><label>🤔 Think first</label><div class="sub">A wrong tap locks the answers for 3 seconds</div></div>${seg('think', [[true, 'On'], [false, 'Off']])}</div>
       ${typeof Pwa !== 'undefined' ? Pwa.parentHTML() : ''}${typeof Journey !== 'undefined' ? Journey.parentHTML() : ''}
       <div class="prow"><div><label>Open all words</label><div class="sub">Skip the order (for grown-ups)</div></div>${seg('unlock', [[false, 'Off'], [true, 'On']])}</div>
