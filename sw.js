@@ -2,13 +2,13 @@
 // - The page and its code (html, js, css) come from the network first, so every update shows at once; offline they come from the cache.
 // - Pictures come from the cache first (they rarely change) and are refreshed quietly in the background.
 // - Bump VERSION when this file's lists change. App updates themselves need no bump.
-const VERSION = 'k-2026-12-07a';
+const VERSION = 'k-2026-12-07b';
 const CODE = 'kalimaat-code-' + VERSION, PICS = 'kalimaat-pics-v1';
 const THREE = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'css/fonts.css', 'css/style.css',
   'js/words.js', 'js/data.js', 'js/world.js', 'js/bg.js', 'js/models.js', 'js/scenes.js', 'js/audio.js', 'js/app.js', 'js/games.js', 'js/maths.js',
   'js/talesdata.js', 'js/tales.js', 'js/sciencedata.js', 'js/science.js', 'js/gramdata.js', 'js/grammar.js', 'js/sentdata.js', 'js/sentences.js',
-  'js/spell.js', 'js/speak.js', 'js/qwdata.js', 'js/qwdata2.js', 'js/qwdata3.js', 'js/qwords.js', 'js/pwa.js', 'js/journey.js', THREE];
+  'js/spell.js', 'js/homophones.js', 'js/speak.js', 'js/qwdata.js', 'js/qwdata2.js', 'js/qwdata3.js', 'js/qwords.js', 'js/pwa.js', 'js/journey.js', THREE];
 const CORE_PICS = ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'img/bg/meadow_p.webp', 'img/bg/meadow_l.webp', 'img/bg/night_p.webp', 'img/bg/night_l.webp'];
 
 self.addEventListener('install', e => {

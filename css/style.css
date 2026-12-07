@@ -1987,3 +1987,42 @@ body.thinking .scr .bottom,body.thinking .scr .gwrap,body.thinking .scr .sn-card
   .qw2-lo .qd-o small{font-size:11px;line-height:1.3}
   .qw2-lo .qw-tip{display:none}
 }
+/* 🔊 Sound-alike words · homophones (7 Dec), on the English page */
+.world.hpt{min-height:0}
+.hp-t{display:flex;gap:6px;align-items:flex-end;justify-content:center;height:56px}
+.hp-t img{max-height:56px;max-width:46%;object-fit:contain}
+.hp-em{font-size:40px;line-height:56px}
+.hp-w{font-size:21px;font-weight:800;color:var(--d);line-height:1.2;margin-top:2px}.hp-w i{font-style:normal;margin:0 5px;font-size:.8em}
+.hp-st{min-height:20px;font-size:13px}.hp-st .qw-ok{font-size:16px}
+.hp-card{text-align:center;padding:10px 12px 14px}
+.hp-head{font-size:18px;font-weight:800;color:#0B3A6E;margin:0 0 8px}
+.hp-two{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:4px}
+.hp-one{background:var(--l);border:3px solid var(--c);border-radius:20px;padding:8px 6px 10px;color:var(--d)}
+.hp-one img{height:96px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px}
+.hp-big{font-size:40px;font-weight:800;line-height:1.1;letter-spacing:1px}.hp-big b{color:#E53935}
+.hp-s{font-size:15px;font-weight:700;color:#33475B;margin-top:4px;line-height:1.35}
+.hp-ear{font-size:28px;line-height:1}.hp-ear small{display:block;font-size:11px;font-weight:800;color:#5F6B76;margin-top:2px;line-height:1.2}
+.hp-tip{background:#FFF6DA;border-radius:14px;padding:6px 10px;font-size:14px;font-weight:700;color:#7A5200;margin-top:10px;line-height:1.4}
+.hp-tip.ok{background:#E8F5E9;color:#2E7D32}.hp-tip b{color:#B23A00}.hp-tip.ok b{color:#1B5E20}
+.hp-go{margin-top:12px}.hp-go .btn{width:100%}
+.hp-qp{margin:6px 0 2px}.hp-qp small{display:block;font-size:14px;color:#5F6B76;font-weight:700}
+.hp-q{font-size:26px;font-weight:800;color:#1E1E3F;margin:4px 0 12px;line-height:1.4}
+.hp-gap{display:inline-block;min-width:78px;border-bottom:3px dashed #FFB300;color:#E0A000;padding:0 4px}
+.hp-gap.ok{min-width:0;border-bottom:none;background:#C8F0D9;color:#0B5440;border-radius:10px;padding:0 8px}.hp-gap.ok b{color:#E53935}
+.hp-s .hp-gap.ok{background:#FFE58A;color:inherit;border-radius:6px;padding:0 5px}
+.hp-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hp-o{background:#fff;border:3px solid #CFE0F3;border-bottom-width:6px;border-radius:18px;font:inherit;font-size:38px;font-weight:800;color:#0A2F57;padding:4px 0;cursor:pointer;min-height:72px}
+.hp-o.right{background:#E8F5E9;border-color:#58C26A;color:#2E7D32}.hp-o.wrong{animation:wig .4s}
+.hp-emo{font-size:150px;line-height:1;align-self:center;filter:drop-shadow(0 10px 8px rgba(0,0,0,.18))}.hp-emo.sm{font-size:72px;height:96px;line-height:96px;filter:none}
+.hp-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+.hp-tile{background:#fff;border:3px solid #DDE5EE;border-bottom-width:6px;border-radius:18px;display:flex;align-items:center;gap:8px;padding:4px 10px;min-height:66px;font:inherit;cursor:pointer;text-align:left}
+.hp-tile img{height:52px;width:58px;object-fit:contain;flex:none}.hp-tile .hp-em{font-size:40px;line-height:52px;width:58px;text-align:center;flex:none}
+.hp-tile b{font-size:26px;font-weight:800;color:#0A2F57}
+.hp-tile.sel{border-color:#FFB300;background:#FFF6DA}.hp-tile.ok{background:#E8F5E9;border-color:#58C26A}.hp-tile.ok b{color:#2E7D32}.hp-tile.wrong{animation:wig .4s}
+@media (max-height:700px) and (max-width:899px){
+  .hp-one img{height:70px}.hp-emo.sm{font-size:56px;height:70px;line-height:70px}.hp-big{font-size:34px}.hp-s{font-size:14px}
+  .hp-q{font-size:22px;margin:2px 0 8px}.hp-o{font-size:32px;min-height:60px}.hp-emo{font-size:110px}
+  .hp-tile{min-height:56px}.hp-tile img{height:44px;width:50px}.hp-tile .hp-em{font-size:34px;line-height:44px;width:50px}.hp-tile b{font-size:23px}
+  .hp-tip{font-size:13px;padding:4px 8px;margin-top:7px}
+}
+@media (min-width:900px){ .hp-card{max-width:620px;margin:0 auto} }
