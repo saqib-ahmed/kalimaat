@@ -2026,3 +2026,15 @@ body.thinking .scr .bottom,body.thinking .scr .gwrap,body.thinking .scr .sn-card
   .hp-tip{font-size:13px;padding:4px 8px;margin-top:7px}
 }
 @media (min-width:900px){ .hp-card{max-width:620px;margin:0 auto} }
+
+/* 👤 Part 4 · Who & whose: the Who? / Whose? chart at the top of the page (its cells open those lessons) */
+.qw4-chart{grid-column:1/-1;background:#FDEBF3;border:3px solid #D84E8A;border-radius:24px;padding:10px 12px 8px;margin-bottom:6px}
+.qw4-h,.qw4-r{display:flex;gap:8px}
+.qw4-h b{flex:1;text-align:center;font:800 16px Baloo2,sans-serif;color:#7E1E4A}
+.qw4-h b.w,.qw4-c.w{flex:1.25}
+.qw4-h .ur,.qw4-c .ur{font-size:15px}
+.qw4-r{margin:6px 0}
+.qw4-c{flex:1;min-width:0;background:#fff;border:3px solid var(--c);border-radius:14px;padding:2px 6px 4px;text-align:center;cursor:pointer;color:var(--c)}
+.qw4-c .ar{display:block;font-size:32px;line-height:1.55;color:var(--c)}
+.qw4-c b{display:block;font:800 14px Baloo2,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:700px){.qw4-c .ar{font-size:26px}.qw4-r{margin:4px 0}}

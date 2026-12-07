@@ -79,7 +79,7 @@ const QWords = (() => {
     done += Q.keys.filter(k => d.d[k.id]).length; all += Q.keys.length; return [done, all]; }
   function page() {
     bg();
-    const [a1, b1] = prog1(), [a2, b2] = P2.prog(), [a3, b3] = P3.prog();
+    const [a1, b1] = prog1(), [a2, b2] = P2.prog(), [a3, b3] = P3.prog(), [a4, b4] = P4.prog();
     const card = (n, em, en, ur, ar, sub, done, all, c) => `<div class="qwpart" data-n="${n}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}">
       <div class="qwp-h"><div class="qwp-em">${em}</div><div class="qwp-t"><div class="qwp-n">PART ${n}</div><div class="qwp-nm">${en}</div><div class="ur">${ur}</div></div>${all && done >= all ? '<b class="qw-ok">✓</b>' : ''}</div>
       <div class="ar qwp-ar" dir="rtl">${ar}</div><div class="qwp-sub">${sub}</div>
@@ -87,9 +87,10 @@ const QWords = (() => {
     const el = App.screen(`<div class="top">${App.backBtn()}<div class="chip title-chip">💡 Understand the Quran<span class="urx"> · <span class="ur">قرآن سمجھو</span></span></div><div class="grow"></div>${App.starChip()}</div>
       <div class="qwparts">${card(1, '📘', 'Words', 'الفاظ', Q.sets.length ? Q.sets[0].w.slice(1, 4).map(w => w[0]).join(' · ') : '', `${Q.sets.reduce((t, s) => t + s.w.length, 0)} words · ${Q.keys.length} keys · 4 activities`, a1, b1, ['#1E78C8', '#E3F0FC', '#0A2F57'])}
         ${Q2.lessons.length ? card(2, '🧩', 'Little words', 'چھوٹے لفظ', Q2.lessons.slice(0, 5).map(l => l.w).join(' · '), `${Q2.lessons.length} little words · ayah sentences · test`, a2, b2, ['#E8743B', '#FFF1E8', '#8A3A12']) : ''}
-        ${Q3.lessons.length ? card(3, '🔗', 'Word pairs', 'لفظوں کی جوڑیاں', ['azim', 'rabb', 'kull', 'faaal'].map(id => { const l = Q3.lessons.find(x => x.id === id); return l ? l.head[1] : ''; }).filter(Boolean).join(' · '), `${Q3.lessons.length} word pairs · ayah sentences · test`, a3, b3, ['#7E57C2', '#EFEBFD', '#2B1A5C']) : ''}</div>`, 'wide');
+        ${Q3.lessons.length ? card(3, '🔗', 'Word pairs', 'لفظوں کی جوڑیاں', ['azim', 'rabb', 'kull', 'faaal'].map(id => { const l = Q3.lessons.find(x => x.id === id); return l ? l.head[1] : ''; }).filter(Boolean).join(' · '), `${Q3.lessons.length} word pairs · ayah sentences · test`, a3, b3, ['#7E57C2', '#EFEBFD', '#2B1A5C']) : ''}
+        ${Q4.lessons.length ? card(4, '👤', 'Who &amp; whose', 'کون اور کس کا', ['huwa', 'anta', 'hu', 'ya'].map(id => { const l = Q4.lessons.find(x => x.id === id); return l ? l.w : ''; }).filter(Boolean).join(' · '), `${Q4.lessons.length} lessons · ayah sentences · test`, a4, b4, ['#D84E8A', '#FDEBF3', '#7E1E4A']) : ''}</div>`, 'wide');
     App.tap($('#back', el), () => App.Nav.back());
-    $$('.qwpart', el).forEach(c => App.tap(c, () => { Sound.pop(); App.Nav.go(c.dataset.n === '1' ? part1 : c.dataset.n === '2' ? P2.page : P3.page, 'qwpart' + c.dataset.n); }));
+    $$('.qwpart', el).forEach(c => App.tap(c, () => { Sound.pop(); App.Nav.go({ 1: part1, 2: P2.page, 3: P3.page, 4: P4.page }[c.dataset.n], 'qwpart' + c.dataset.n); }));
   }
   function part1() {
     bg();
@@ -419,10 +420,10 @@ const QWords = (() => {
           + sech('📖 Practise', 'مشق') + `<div class="wgrid">${more}</div>`
         : `<div class="wgrid">${QX.lessons.map(tile).join('')}${more}</div>`;
       const el = App.screen(`<div class="top">${App.backBtn()}<div class="chip title-chip">${P.em} ${P.en}<span class="urx"> · <span class="ur">${P.ur}</span></span></div><div class="grow"></div>${App.starChip()}</div>
-        <div class="list snlist elist qwlist${P.cls ? ' ' + P.cls : ''}">${body}</div>`, 'wide');
+        <div class="list snlist elist qwlist${P.cls ? ' ' + P.cls : ''}">${P.intro ? P.intro() : ''}${body}</div>`, 'wide');
       App.fitIn(el, '.qwl-ic .ar', 18);
       App.tap($('#back', el), () => App.Nav.back());
-      $$('.qwl', el).forEach(t => App.tap(t, () => { const k = t.dataset.k; Sound.pop();
+      $$('.qwl, .qw4-c[data-k]', el).forEach(t => App.tap(t, () => { const k = t.dataset.k; Sound.pop();
         if (k === 'T') App.Nav.go(() => play('T'), 'qwgame'); else if (k === 'S') App.Nav.go(sentPage, 'qws'); else App.Nav.go(() => lessonPage(k), 'qwl'); }));
     }
     function lessonPage(id) {
@@ -499,12 +500,14 @@ const QWords = (() => {
         if (k >= N) {
           if (keep) { d.q[key] = {}; App.save(); }
           const nx = nextK(key);
-          const msg = test ? 'Test done!' : sent ? 'You understood the ayahs!' : P.lem ? `You know ⟨${l.w}⟩!` : `You know ${l.en}!`;
+          const msg = test ? 'Test done!' : sent ? 'You understood the ayahs!' : P.doneMsg ? P.doneMsg(l) : P.lem ? `You know ⟨${l.w}⟩!` : `You know ${l.en}!`;
           return overK(key, miss, msg, nx && nx[1], nx && (() => play(nx[0])), () => play(key, true));
         }
         dots(k + off); const x = todo[k], q = x.q; let first = true, busy = false;
         const L = x.l;
         const tipH = q.tip === 'a' ? `💡 No ${ax('⟨اَلْ⟩')}? Then it means <b>a</b> / <b>some</b>.<span class="ur">${ax('⟨اَلْ⟩')} نہ ہو تو مطلب: کسی / ایک</span>`
+          : q.tip === 's' ? `💪 ${ax('⟨اَلْ⟩')} after ${ax('⟨هُوَ⟩')}? Then it means <b>only he</b>.<span class="ur">${ax('⟨هُوَ⟩')} کے بعد ${ax('⟨اَلْ⟩')} ہو تو مطلب: <b>وہی</b></span>`
+          : q.tip === 'drop' ? `🏷️ Only a zer at the end can mean <b>my</b>: ${ax('⟨رَبِّ⟩')} = my Lord<span class="ur">آخر میں صرف زیر بھی = میرا: ${ax('⟨رَبِّ⟩')} = میرے رب</span>`
           : L ? `${P.lem ? '' : P.em + ' '}${ax(L.tip[0])}<span class="ur">${ax(L.tip[1])}</span>` : `📖 ${P.sentTip[0]}<span class="ur">${P.sentTip[1]}</span>`;
         const ref = q.r ? `<div class="qw-ref ar">${refAr(q.r)}</div>` : '';
         const ask = q.ask || (q.t === 'm' ? (q.r ? ['📖 What does the ayah say?', 'آیت کا مطلب کیا ہے؟'] : ['What does it mean?', 'اس کا مطلب کیا ہے؟'])
@@ -565,6 +568,20 @@ const QWords = (() => {
   const Q3 = typeof QWDATA3 !== 'undefined' ? QWDATA3 : { secs: [], lessons: [], sents: [] };
   const P3 = mkPart({ Q: Q3, dk: 'qw3', em: '🔗', en: 'Word pairs', ur: 'لفظوں کی جوڑیاں', one: 'Word pair', lem: true, cls: 'qw3',
     sentTip: ['Find the word pairs first!', 'پہلے لفظوں کی جوڑیاں ڈھونڈو!'] });
+  // 👤 Part 4 · Who & whose · کون اور کس کا (Volume 4, 7 Dec). Data: js/qwdata4.js (QWDATA4, made by /home/claude/qw/gen4.py from vol4.py),
+  // the same shape as Part 3. Progress: D.qw4. The page starts with a Who? / Whose? chart; its cells open those lessons.
+  const Q4 = typeof QWDATA4 !== 'undefined' ? QWDATA4 : { secs: [], lessons: [], sents: [] };
+  const W4 = [['huwa', 'hu', 'he', 'وہ', 'his house', 'اس کا گھر', '#3F7FD8'], ['hiya', 'ha', 'she', 'وہ', 'her house', 'اس کا گھر', '#D84E8A'],
+    ['anta', 'ka', 'you', 'تم', 'your house', 'تمہارا گھر', '#1E9E7A'], ['ana', 'ya', 'I', 'میں', 'my house', 'میرا گھر', '#E8743B']];
+  function chart4() {
+    const L = id => Q4.lessons.find(l => l.id === id);
+    if (!W4.every(r => L(r[0]) && L(r[1]))) return '';
+    const cell = (id, en, ur, c, wide) => `<div class="qw4-c${wide ? ' w' : ''}" data-k="${id}" style="--c:${c}"><span class="ar">${L(id).w}</span><b>${en} · <span class="ur">${ur}</span></b></div>`;
+    return `<div class="qw4-chart"><div class="qw4-h"><b>👤 Who? · <span class="ur">کون؟</span></b><b class="w">🏷️ Whose? · <span class="ur">کس کا؟</span></b></div>
+      ${W4.map(([a, b, e1, u1, e2, u2, c]) => `<div class="qw4-r">${cell(a, e1, u1, c)}${cell(b, e2, u2, c, true)}</div>`).join('')}</div>`;
+  }
+  const P4 = mkPart({ Q: Q4, dk: 'qw4', em: '👤', en: 'Who &amp; whose', ur: 'کون اور کس کا', one: 'Lesson', lem: true, cls: 'qw3 qw4', intro: chart4,
+    doneMsg: l => `You know ⟨${l.w}⟩: ${l.en}!`, sentTip: ['Find he, you, I and his, your, my first!', 'پہلے وہ، تم، میں اور اس کا، تیرا، میرا ڈھونڈو!'] });
   // ---------------- well done ----------------
   function over(kind, id, miss, msg, nextLbl, nextFn, again) {
     if (!document.getElementById('gw')) return;   // the child already left
@@ -596,5 +613,5 @@ const QWords = (() => {
     if (s.k === 'qb') return Object.assign(base, { em: '🔎', en: `Find it in the ayah · ${st.en}`, ur: st.ur });
     return Object.assign(base, { em: '✏️', en: `Marks and letters · ${st.en}`, ur: st.ur });
   }
-  return { page, part1, part2: P2.page, part3: P3.page, P2, P3, cards, bindGames, picker, play, track, info, Q, Q2, Q3 };
+  return { page, part1, part2: P2.page, part3: P3.page, part4: P4.page, P2, P3, P4, cards, bindGames, picker, play, track, info, Q, Q2, Q3, Q4 };
 })();
