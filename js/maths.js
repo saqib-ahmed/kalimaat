@@ -232,7 +232,7 @@ const Maths = (() => {
     { id: 'mul', sign: X, en: 'Times tricks', ur: 'ضرب', cls: 'w3' }, { id: 'div', sign: DV, en: 'Sharing tricks', ur: 'تقسیم', cls: 'w4' }];
   const WB = {}; WS.forEach(w => WB[w.id] = w);
   const inW = wid => T.filter(t => t.w === wid);
-  const isOpen = t => !!(App.D.set.unlock || MD()[t.id] || inW(t.w).find(x => !MD()[x.id]) === t);
+  const isOpen = t => !!(App.unlocked() || MD()[t.id] || inW(t.w).find(x => !MD()[x.id]) === t);
   const eqShown = q => q.t.includes('?') ? q.t.replace('?', `<i>${q.ans}</i>`) : `${q.t} = <i>${q.ans}</i>`;
   const eqAsk = q => q.t.includes('?') ? q.t.replace('?', '<b class="qm">?</b>') : `${q.t} = <b class="qm">?</b>`;
   const stepsHTML = (t, p) => t.steps(p).map((s, i, a) => `<span class="sp${i === a.length - 1 ? ' end' : ''}">${s}</span>`).join('<b class="ar2">→</b>');

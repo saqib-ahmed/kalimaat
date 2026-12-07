@@ -248,7 +248,7 @@ const Journey = (() => {
     setAct(s); const [fn, tag] = runner(s);
     if (how === 'swap') App.Nav.swap(fn, tag); else App.Nav.go(fn, tag);
   }
-  const open = s => !!s && (isDone(s) || s.n <= curIndex() || !!App.D.set.unlock);
+  const open = s => !!s && (isDone(s) || s.n <= curIndex() || App.unlocked());
   function tapStop(s, from) { if (!open(s)) { Sound.soft(); App.vib(10); App.toast('Do the glowing step first ✨'); return; } launch(s, from === 'road' ? 'go' : 'road'); }
 
   // ---------------- the end of a step: called by every section when it finishes ----------------
@@ -411,7 +411,7 @@ const Journey = (() => {
         <span class="ji-t">${esc(x.en)}</span>${isC ? `<span class="ji-p"><i style="width:${nd / x.stops.length * 100}%"></i></span>` : ''}</div>`; });
     pathEl.innerHTML = `<div style="position:relative;height:${H}px">${html}</div>`;
     $$('.ji', el).forEach(n => App.tap(n, () => { const i = +n.dataset.i, x = lv[i];
-      if (i > cl && !App.D.set.unlock) { Sound.soft(); App.vib(10); n.classList.remove('wig'); void n.offsetWidth; n.classList.add('wig'); return App.toast(`Pass the Level ${i} quiz to open it 🔒`); }
+      if (i > cl && !App.unlocked()) { Sound.soft(); App.vib(10); n.classList.remove('wig'); void n.offsetWidth; n.classList.add('wig'); return App.toast(`Pass the Level ${i} quiz to open it 🔒`); }
       App.Nav.go(() => road(i), 'jroad'); }));
     const cn = $('.ji.cur', el); if (cn && !App.Nav.restoring) setTimeout(() => cn.isConnected && cn.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
   }

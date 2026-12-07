@@ -30,16 +30,21 @@ const Games = (() => {
     { id: 'bridge', en: 'Same in Arabic!', ur: '', emoji: '🔗', c: ['#E6F4E1', '#3E8E2F', '#173B11'], open: () => enLearned().length >= 2 && bridgeSets().length > 0 }
   ];
   const BY = {}; LIST.forEach(g => BY[g.id] = g);
+  // 7 Dec, everything open for testing (App.unlocked()): a game his learned words can't fill yet is played with all the app's words
+  // (useAll is set when such a game starts); a game he can already play keeps his learned words.
+  let useAll = false;
+  const LW = () => useAll ? WORDS.slice() : App.learnedWords();
+  const LI = () => useAll ? WORDS.map(w => w.id) : App.learnedIds();
   // Level 2 sentences are too long for these games. 🗺️ A word game opened by the journey (2 Dec) uses the words of its level and the one before.
-  const pool = () => { const all = App.learnedWords().filter(w => !w.parts), f = typeof Journey !== 'undefined' ? Journey.focus() : null;
+  const pool = () => { const all = LW().filter(w => !w.parts), f = typeof Journey !== 'undefined' ? Journey.focus() : null;
     if (f) { const fw = all.filter(w => f.has(w.id)); if (fw.length >= 4) return fw; } return all; };
   // Sentences for Build the sentence. They don't have to be from the Quran (the parent, 16 Nov: "I only need that kid learn Arabic"):
   // Level 2 sentences, where-word sentences, Say-it sentences, everyday phrases and the everyday sentence bank (SENTS), once their words are learned
   const strip = s => String(s || '').replace(/[\[\]]/g, '');
   const words = s => strip(s).split(/\s+/).filter(Boolean);
-  const learnedSet = () => { const o = {}; App.learnedIds().forEach(id => o[id] = 1); return o; };
+  const learnedSet = () => { const o = {}; LI().forEach(id => o[id] = 1); return o; };
   function sentPool() {
-    const L = App.learnedWords(), has = learnedSet(), out = [], seen = {};
+    const L = LW(), has = learnedSet(), out = [], seen = {};
     const add = (s, kind) => { const k = s.parts.map(p => p.ar).join(' '); if (s.parts.length < 2 || seen[k]) return; seen[k] = 1; s.kind = kind; out.push(s); };
     L.forEach(w => {
       if (w.parts) add(w, 'l2');
@@ -52,7 +57,7 @@ const Games = (() => {
   }
   // Complete the sentence: one word is missing; the picture shows which one. Say-it sentences of picture words, where-word sentences, and the sentence bank.
   function fillPool() {
-    const L = App.learnedWords(), has = learnedSet(), groups = { say: [], where: [], bank: [] };
+    const L = LW(), has = learnedSet(), groups = { say: [], where: [], bank: [] };
     const isCol = w => WORLDS[w.w].id === 'colors';
     const sayW = WORDS.filter(w => w.say && WORLDS[w.w].sec === 'p' && /^\[[^\]\s]+\]$/.test(w.say.ar.split(/\s+/).find(p => p.includes('[')) || ''));
     L.filter(w => sayW.includes(w)).forEach(w => {
@@ -70,28 +75,29 @@ const Games = (() => {
     return groups;
   }
   const EG = typeof ENGLISH !== 'undefined' ? ENGLISH : { lessons: [], bridge: [] };
-  const enLearned = () => EG.lessons.filter(l => App.D.eng && App.D.eng[l.id]);
+  const enLearned = () => EG.lessons.filter(l => useAll || (App.D.eng && App.D.eng[l.id]));
   const bridgeSets = () => { const has = learnedSet(); return EG.bridge.map(s => s.filter(p => has[p[1]])).filter(s => s.length >= 3); };
   const fillCount = () => { const g = fillPool(); return g.say.length + g.where.length + g.bank.length; };
-  const gameOpen = g => g.open ? g.open() : g.sent ? sentPool().length >= g.min : g.fillg ? fillCount() >= g.min : pool().length >= g.min;
+  const gameOpen0 = g => g.open ? g.open() : g.sent ? sentPool().length >= g.min : g.fillg ? fillCount() >= g.min : pool().length >= g.min;
+  const gameOpen = g => { const u = useAll; useAll = false; try { return gameOpen0(g); } finally { useAll = u; } }; // with his own learned words
   // ----- pools for the six new games -----
   const GD = typeof GAMEDATA !== 'undefined' ? GAMEDATA : { shop: {}, paint: [], place: [], reply: { pairs: [], situ: {}, groups: [] } };
-  const shopPool = () => App.learnedWords().filter(w => GD.shop[w.id]);
+  const shopPool = () => LW().filter(w => GD.shop[w.id]);
   const placePool = () => { const has = learnedSet(); return GD.place.filter(p => p.need.every(id => has[id])); };
-  const talkLearned = () => App.learnedWords().filter(w => WORLDS[w.w].id === 'talk');
+  const talkLearned = () => LW().filter(w => WORLDS[w.w].id === 'talk');
   function replyItems() { const has = learnedSet(), R = GD.reply, out = [];
     R.pairs.forEach(p => { if (has[p.a] && has[p.b]) out.push({ kind: 'pair', p, ans: p.b }); });
     Object.keys(R.situ).forEach(id => { if (has[id]) out.push({ kind: 'situ', id, ans: id }); });
     return out; }
   const grpOf = id => GD.reply.groups.find(gr => gr.includes(id)) || [id];
   const paintPool = () => { const has = learnedSet(); return GD.paint.filter(p => has[p.w] && has[p.c]); };
-  const countNums = () => App.learnedWords().filter(w => WORLDS[w.w].id === 'numbers');
+  const countNums = () => LW().filter(w => WORLDS[w.w].id === 'numbers');
   const NOCOUNT = { anam: 1, dabba: 1, ibil: 1, bayd: 1, tamr: 1, zaytun: 1, tin: 1, laban: 1, aqlam: 1, hut: 1 }; // pictures that already show several things
-  const countPics = () => App.learnedWords().filter(w => ['fruits', 'animals', 'birds', 'things', 'food', 'bugs'].includes(WORLDS[w.w].id) && !NOCOUNT[w.id] && SC.hasPhoto(w.id));
+  const countPics = () => LW().filter(w => ['fruits', 'animals', 'birds', 'things', 'food', 'bugs'].includes(WORLDS[w.w].id) && !NOCOUNT[w.id] && SC.hasPhoto(w.id));
   // Which one is different: three from one world and one from a clearly different kind (fruits and food count as one kind, and so on)
   const SUP = { fruits: 'food', food: 'food', plants: 'food', animals: 'animal', birds: 'animal', bugs: 'animal', family: 'people', body: 'people', home: 'obj', things: 'obj', places: 'obj', colors: 'color', sky: 'nature', earth: 'nature' };
   function oddRound(avoid) {
-    const pics = App.learnedWords().filter(w => SUP[WORLDS[w.w].id] && SC.hasPhoto(w.id)); /* only the parent's real pictures, so every picture is clear */ const byW = {};
+    const pics = LW().filter(w => SUP[WORLDS[w.w].id] && SC.hasPhoto(w.id)); /* only the parent's real pictures, so every picture is clear */ const byW = {};
     pics.forEach(w => (byW[w.w] = byW[w.w] || []).push(w));
     const mains = shuffle(Object.keys(byW).filter(k => distinct(byW[k], 3).length >= 3 && pics.some(o => SUP[WORLDS[o.w].id] !== SUP[WORLDS[k].id])));
     if (!mains.length) return null;
@@ -110,14 +116,14 @@ const Games = (() => {
   function hub() {
     bg2d(); const n = pool().length; const D = App.D;
     const el = App.screen(`<div class="top"><button class="rbtn" id="back">${App.ICON.back}</button><div class="chip title-chip">🎮 Games<span class="urx"> · <span class="ur" style="font-size:13px">کھیل</span></span></div><div class="grow"></div>${App.starChip()}</div>
-      <div class="cards">${LIST.map(g => { const open = gameOpen(g); const best = D.best[g.id] || 0;
+      <div class="cards">${LIST.map(g => { const open = gameOpen(g) || App.unlocked(); const best = D.best[g.id] || 0;
         return `<div class="sc ${open ? '' : 'lock'}" data-id="${g.id}" style="background:${g.c[0]};border-color:${g.c[1]};color:${g.c[2]}">${best ? `<span class="seen">${'⭐'.repeat(best)}</span>` : ''}<div class="em">${g.emoji}</div><div class="nm">${g.en}</div><div class="ur">${g.ur}</div>${open ? (g.three ? '<div class="lockmsg">✨ 3D</div>' : '') : `<div class="lockmsg">🔒 ${g.sent || g.fillg || g.open ? 'Learn more words' : `Learn ${g.min - n} more word${g.min - n > 1 ? 's' : ''}`}</div>`}</div>`; }).join('')}${typeof Maths !== 'undefined' ? `<div class="sech mxsech"><b>🧮 Maths games</b><span class="ur">ریاضی کے کھیل</span></div>${Maths.cards()}` : ''}${typeof Science !== 'undefined' ? `<div class="sech mxsech"><b>🔬 Science games</b><span class="ur">سائنس کے کھیل</span></div>${Science.cards()}` : ''}</div>`);
     App.tap($('#back', el), () => App.Nav.back());
     $$('.sc.mg', el).forEach(c => App.tap(c, () => { const id = c.dataset.id; App.Nav.go(() => Maths.game(id), 'mgame'); }));
     if (typeof Science !== 'undefined') Science.bindGames(el);
-    $$('.sc:not(.mg):not(.sg):not(.qwc)', el).forEach(c => App.tap(c, () => { const g = BY[c.dataset.id]; if (gameOpen(g)) App.Nav.go(() => start(g.id), 'game'); else { Sound.soft(); App.toast(g.id === 'bloom' && App.arOnly() ? 'This game needs the meanings: Parent corner ⚙ → Languages 🌱' : 'Learn more words to open this game 🌱'); } }));
+    $$('.sc:not(.mg):not(.sg):not(.qwc)', el).forEach(c => App.tap(c, () => { const g = BY[c.dataset.id]; if (gameOpen(g) || App.unlocked()) App.Nav.go(() => start(g.id), 'game'); else { Sound.soft(); App.toast(g.id === 'bloom' && App.arOnly() ? 'This game needs the meanings: Parent corner ⚙ → Languages 🌱' : 'Learn more words to open this game 🌱'); } }));
   }
-  function start(id) { const g = BY[id]; ({ picture, pairs, bloom, memory, catchGame, bubbles, ayah, river, build, fill, shop, place, reply, paint, count, odd, enfit, bridge })[id === 'catch' ? 'catchGame' : id](g); }
+  function start(id) { const g = BY[id]; useAll = false; useAll = !!g && App.unlocked() && !gameOpen(g); ({ picture, pairs, bloom, memory, catchGame, bubbles, ayah, river, build, fill, shop, place, reply, paint, count, odd, enfit, bridge })[id === 'catch' ? 'catchGame' : id](g); }
 
   // ---------- Build the sentence: tap the words of a learned sentence in order ----------
   function build(g) {

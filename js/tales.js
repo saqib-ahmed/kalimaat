@@ -18,7 +18,7 @@ const Tales = (() => {
   // 18 Nov, the parent: "Please open all stories English and Arabic. I want to test it. Later will be lock" – TALES_LOCK = false opens
   // every story in the Arabic and English tabs for now; set it back to true when the parent asks to lock them again.
   const TALES_LOCK = false;
-  const isOpen = (t, lang) => !TALES_LOCK || lang === 'en' || !!App.D.set.unlock || !!TD()[key(t, lang)] || missing(t).length === 0;
+  const isOpen = (t, lang) => !TALES_LOCK || lang === 'en' || App.unlocked() || !!TD()[key(t, lang)] || missing(t).length === 0;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const enHL = s => esc(s).replace(/\[([^\]]+)\]/g, '<b class="tk">$1</b>');
   const enPlain = s => s.replace(/[[\]]/g, '');

@@ -44,6 +44,11 @@ const App = (() => {
   function save() { if (window.__kalimaatRestoring) return; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }   // no saving while a progress code is being restored (pwa.js)
   const today = () => new Date().toISOString().slice(0, 10);
   function touchStreak() { const t = today(); if (D.streak.last === t) return; const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); D.streak.n = D.streak.last === y ? D.streak.n + 1 : 1; D.streak.last = t; save(); }
+  // 7 Dec, the parent: "Unlock all things for me now" (testing). OPEN_ALL opens every word, Level 2, English lesson, Quran story,
+  // little story, sentence, maths trick, game and journey step and level, like "Open all words" in the Parent corner, plus the
+  // Quran stories and the games. Set it to false to lock them again (the parent will say when), like L2_LOCK and the others.
+  const OPEN_ALL = true;
+  const unlocked = () => OPEN_ALL || !!D.set.unlock;
   const learnedIds = () => WORDS.filter(w => D.learned[w.id]).map(w => w.id);
   const learnedWords = () => WORDS.filter(w => D.learned[w.id]);
   // opposite pairs (opp) are learned together in one lesson (the parent's request, 16 Nov): the first word of the pair leads it
@@ -54,7 +59,7 @@ const App = (() => {
   function mergeHL(x, y) { const t = unbr(x); if (t !== unbr(y)) return x; const f = new Array(t.length).fill(false);
     for (const z of [x, y]) { let i = 0, on = false; for (const ch of z) { if (ch === '[') on = true; else if (ch === ']') on = false; else { if (on) f[i] = true; i++; } } }
     let out = '', on = false; for (let i = 0; i < t.length; i++) { if (f[i] !== on) { out += on ? ']' : '['; on = f[i]; } out += t[i]; } return out + (on ? ']' : ''); }
-  function wordOpen(w) { if (D.set.unlock || D.learned[w.id]) return true; const f = WORDS.find(x => x.w === w.w && !D.learned[x.id]); return f && f.id === w.id; }
+  function wordOpen(w) { if (unlocked() || D.learned[w.id]) return true; const f = WORDS.find(x => x.w === w.w && !D.learned[x.id]); return f && f.id === w.id; }
   const nextIn = wi => WORDS.find(w => w.w === wi && !D.learned[w.id]);
   function addStars(n) { D.stars += n; save(); $$('.chip.star b').forEach(b => b.textContent = D.stars); }
 
@@ -236,7 +241,7 @@ const App = (() => {
   const l1Count = () => WORDS.filter(w => WORLDS[w.w].sec !== 'l2' && D.learned[w.id]).length;
   const GAMES_LOCK = false; // testing (2 Dec, the parent: "Open for me. It's lock"): the Games page opens with no words learned; set true to need 2 words again
   const L2_LOCK = false; // testing: Level 2 open for everyone; set true to lock it again until 60 words
-  const l2Open = () => !L2_LOCK || !!D.set.unlock || l1Count() >= L2_NEED;
+  const l2Open = () => !L2_LOCK || unlocked() || l1Count() >= L2_NEED;
   // ================= LEVEL PICKER =================
   // "Learn words" first asks the child to choose a level; each level then shows only its own worlds
   const levelOf = wi => WORLDS[wi].sec === 'l2' ? 2 : 1;
@@ -301,7 +306,7 @@ const App = (() => {
   // ================= ENGLISH CORNER (16 Nov): This is / That is / These are / Those are, English only (no Urdu) =================
   const EN = typeof ENGLISH !== 'undefined' ? ENGLISH : { lessons: [], tips: {} };
   const enDone = () => EN.lessons.filter(l => D.eng && D.eng[l.id]).length;
-  const enOpen = l => !!(D.set.unlock || D.eng[l.id] || EN.lessons.find(x => !D.eng[x.id]) === l);
+  const enOpen = l => !!(unlocked() || D.eng[l.id] || EN.lessons.find(x => !D.eng[x.id]) === l);
   const enSent = l => `<b class="ekey">${l.key}</b> ${l.rest}`;
   const enAns = l => l.key + (l.many ? ' are' : ' is');
   const enBtn = (id, label) => `<button class="btn green" id="${id}"><span class="bl"><b>${label}</b></span><span class="ni">${ICON.next}</span></button>`;
@@ -499,7 +504,7 @@ const App = (() => {
   // ================= STORIES =================
   // a story opens once the child has learned one of its words (its own word list, or a word that links to it); a watched story stays open
   const storyWords = s => [...new Set(s.words.concat(WORDS.filter(w => w.story === s.id).map(w => w.id)))].filter(id => WORD[id]);
-  const storyOpen = s => !!D.seen[s.id] || storyWords(s).some(id => D.learned[id]);
+  const storyOpen = s => OPEN_ALL || !!D.seen[s.id] || storyWords(s).some(id => D.learned[id]);
   // 17 Nov: the Stories page has three tabs: Quran stories, Arabic stories and English stories (Tales in tales.js). The tab is remembered,
   // so coming back from a story shows the same tab, scrolled where it was.
   let storyTab = 'q';
@@ -611,5 +616,5 @@ const App = (() => {
     setInterval(tick, 5000); document.addEventListener('visibilitychange', save);
   }
 
-  return { STORY_EMOJI, engLesson, sections, jrEnd, l2Open, levels, fitIn, start, home, worlds, world, lesson, stories, storyPlayer, gameShell, gameOver, toast, modal, closeModal, flyStar, tap, shuffle, pickDistinct, learnedWords, learnedIds, hl, arw, arOnly, noUrdu, ICON, vib, meaning, twoLine, get D() { return D; }, save, addStars, screen, onLeave, starChip, starsRow, backBtn, highView, engPath, Nav };
+  return { unlocked, STORY_EMOJI, engLesson, sections, jrEnd, l2Open, levels, fitIn, start, home, worlds, world, lesson, stories, storyPlayer, gameShell, gameOver, toast, modal, closeModal, flyStar, tap, shuffle, pickDistinct, learnedWords, learnedIds, hl, arw, arOnly, noUrdu, ICON, vib, meaning, twoLine, get D() { return D; }, save, addStars, screen, onLeave, starChip, starsRow, backBtn, highView, engPath, Nav };
 })();

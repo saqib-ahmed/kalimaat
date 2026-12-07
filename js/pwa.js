@@ -156,7 +156,7 @@ const Pwa = (() => {
   function deepLink() {
     const go = new URLSearchParams(location.search).get('go'); if (!go) return;
     history.replaceState(null, '', location.pathname);
-    const N = App.Nav, to = { learn: () => N.go(App.levels, 'levels'), games: () => App.learnedIds().length >= 2 ? N.go(() => Games.hub(), 'hub') : null, stories: () => N.go(App.stories, 'stories'), sentences: () => N.go(() => Sent.page(), 'snpage') }[go];
+    const N = App.Nav, to = { learn: () => N.go(App.levels, 'levels'), games: () => App.unlocked() || App.learnedIds().length >= 2 ? N.go(() => Games.hub(), 'hub') : null, stories: () => N.go(App.stories, 'stories'), sentences: () => N.go(() => Sent.page(), 'snpage') }[go];
     if (to) setTimeout(to, 600);
   }
 

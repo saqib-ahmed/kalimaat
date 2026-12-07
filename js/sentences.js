@@ -45,7 +45,7 @@ const Sent = (() => {
   };
   const plain = (r, lang) => parts(r, lang).map(k => val(r, lang)[k]).join(' ') + (lang === 'en' ? '.' : '');
   const firstUndone = (gid, lang) => inG(gid).find(r => !LD()[lang][r.id]);
-  const isOpen = (r, lang) => !SENT_LOCK || App.D.set.unlock || !!LD()[lang][r.id] || firstUndone(r.g, lang) === r;
+  const isOpen = (r, lang) => !SENT_LOCK || App.unlocked() || !!LD()[lang][r.id] || firstUndone(r.g, lang) === r;
 
   // ---------------- the sentence groups and the two sentence games (Sentences page; the English sentences also on the English page) ----------------
   function section(lang, short) {
