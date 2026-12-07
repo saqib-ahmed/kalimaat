@@ -143,13 +143,10 @@ const SC = (() => {
     return { update: t => { s.position.set(-1.05, 2.15 + Math.sin(t * 0.9) * 0.07, -0.6); s.rotation.z = t * 0.2; } }; };
   R.t_masa = g => { const hs = P.cottage(); hs.position.set(-0.3, 0, 0); hs.rotation.y = 0.25; g.add(hs); const s = P.sun(0.5); s.traverse(o => { if (o.material) { o.material = o.material.clone(); if (o.material.color) o.material.color.set(0xFF8A3D); if (o.material.emissive) o.material.emissive.set(0xFF5A1F); } }); s.position.set(1.05, 0.55, -0.9); g.add(s); const st = P.star(0xFFE082, 0.16); g.add(st);
     return { update: t => { st.position.set(-1.25, 2.3 + Math.sin(t * 1.4) * 0.05, -0.4); st.rotation.y = t * 0.8; s.position.y = 0.55 + Math.sin(t * 0.7) * 0.04; } }; };
-  // 7 Dec, the parent: "make some opacity low, the bed with moon is not looking good". The bed and the moon of good night are now
-  // see-through. A depth-only copy of each part is drawn first, so only the front faces blend with the night sky (no board shows through another).
-  const ghost = (o, a) => o.traverse(m => { if (m.userData.ghostPre) return; if (m.isSprite) { m.material = m.material.clone(); m.material.opacity *= a; return; } if (!m.isMesh) return;
-    const mt = m.material = m.material.clone(); if (mt.transparent) { mt.opacity *= a; return; } mt.transparent = true; mt.opacity = a;
-    const d = new T.Mesh(m.geometry, new T.MeshBasicMaterial({ colorWrite: false })); d.renderOrder = 10; d.userData.ghostPre = true; m.add(d); });
-  R.t_layla = g => { const b = P.bed(); b.rotation.y = 0.5; ghost(b, 0.7); g.add(b); const m = P.crescent(0xFFD54F, 0.55); ghost(m, 0.8); g.add(m); const st = [P.star(0xFFF3C0, 0.12), P.star(0xFFF3C0, 0.09)]; st[0].position.set(-1.0, 2.0, -0.3); st[1].position.set(0.2, 2.45, -0.5); g.add(...st);
-    return { night: true, update: t => { m.position.set(0.95, 2.05 + Math.sin(t * 1.1) * 0.06, -0.3); m.rotation.y = Math.sin(t * 0.5) * 0.3; st.forEach((s, i) => s.rotation.y = t * (0.7 + i * 0.3)); } }; };
+  // 7 Dec, the parent: "make some opacity low, the bed with moon is not looking good", then "I said the background make some blur":
+  // the bed and moon stay solid; the night masjid picture behind them is blurred and dimmed (haze: BG class `hazy`).
+  R.t_layla = g => { const b = P.bed(); b.rotation.y = 0.5; g.add(b); const m = P.crescent(0xFFD54F, 0.55); g.add(m); const st = [P.star(0xFFF3C0, 0.12), P.star(0xFFF3C0, 0.09)]; st[0].position.set(-1.0, 2.0, -0.3); st[1].position.set(0.2, 2.45, -0.5); g.add(...st);
+    return { night: true, haze: true, update: t => { m.position.set(0.95, 2.05 + Math.sin(t * 1.1) * 0.06, -0.3); m.rotation.y = Math.sin(t * 0.5) * 0.3; st.forEach((s, i) => s.rotation.y = t * (0.7 + i * 0.3)); } }; };
   R.t_ahlan = g => { const d = P.door(); d.scale.setScalar(0.85); g.add(d); [[-1.25, 0xF06292], [1.25, 0xFFD54F], [-1.55, 0xAB47BC], [1.55, 0xF06292]].forEach((q, i) => { const f = P.flower(q[1], i < 2 ? 0.6 : 0.45); f.position.set(q[0], 0, 0.35); g.add(f); }); g.add(W.sparkles(18, [2.2, 1.8, 0.8], 0xFFE7A0, 0.13, 1.0)); return {}; };
   const qFig = (g, kind, col, icon, color) => { const f = P.figure(kind, col); f.position.z = 0.2; g.add(f); const q = typeof icon === 'string' ? W.icon(icon, color, 0.55) : icon; g.add(q); return { f, q }; };
   R.t_kayfa = g => { const { f, q } = qFig(g, 'boy', 0x26A69A, 'q', '#BA7517'); return { update: t => { q.position.set(0.75, 1.75 + Math.sin(t * 2.5) * 0.08, 0.2); f.rotation.y = Math.sin(t * 0.8) * 0.25; } }; };
@@ -372,7 +369,7 @@ const SC = (() => {
       return;
     }
     const fn = R[id] || R.naam; const probe = G(); const res = fn(probe, { probe: true }) || {}; W.dispose(probe);
-    const g = W.begin(res.night ? 'night' : (res.sky || 'day'), 0.8, 'flat'); BG.show(res.night ? 'night' : 'meadow', { mode: 'lesson' });
+    const g = W.begin(res.night ? 'night' : (res.sky || 'day'), 0.8, 'flat'); BG.show(res.night ? 'night' : 'meadow', { mode: 'lesson', haze: !!res.haze });
     const rg = G(); g.add(rg); const r2 = fn(rg, {}) || {};
     const anim = animator(g); const v = r2.view || { p: [0, 2.1, 5.6], l: [0, 1.0, 0] };
     W.camTo(V(...v.p), V(...v.l), 1.0, 0.16); W.fitSubject(rg, V(...v.p), V(...v.l));

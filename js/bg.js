@@ -67,7 +67,7 @@ const BG = (() => {
     if (!k) { root.classList.remove('on'); kind = null; return; }
     const changed = k !== kind || newMode !== mode; kind = k; mode = newMode;
     root.style.background = SETS[k].color; root.classList.add('on'); root.dataset.k = k; root.dataset.m = mode;
-    root.classList.toggle('soft', !!opts.soft);   // 18 Nov: behind a story picture the garden's flowers are blurred and pale, so the picture stands out
+    root.classList.toggle('soft', !!opts.soft); root.classList.toggle('hazy', !!opts.haze);   // 7 Dec: the good-night picture's background is blurred and dim   // 18 Nov: behind a story picture the garden's flowers are blurred and pale, so the picture stands out
     if (changed) fillLife();
     layout();
     if (k === 'meadow' && mode === 'home') setFlowers(opts.flowers || [], opts.plant); else flw.innerHTML = '';

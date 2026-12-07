@@ -1006,6 +1006,9 @@ body.no-ur .urx{display:none !important}
 #mbg .mb-flowers{transition:filter .4s ease,opacity .4s ease}
 #mbg.soft .mb-flowers{filter:blur(3px) saturate(.6);opacity:.5}
 #mbg.soft .mb-fl{animation:none !important}
+/* 7 Dec, the parent: "the background make some blur" (good night): the night masjid picture soft and dim behind the bed and moon */
+#mbg.hazy .mb-pic{filter:blur(4px);opacity:.6;transform:scale(1.03)}
+#mbg.hazy .mb-life{opacity:.6}
 
 /* 18 Nov, desktop only (900px and wider). First "can we expand this on desktop screen?" (Stories), then
    "please make all pages extended for desktop only": every page uses the screen's width. Lists and cards spread into
