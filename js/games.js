@@ -454,8 +454,13 @@ const Games = (() => {
   }
 
   // ================= 3. MAKE IT BLOOM =================
+  // The word in the middle of the flower sits inside its circle: two words go on two lines, and the size steps down until it fits
+  // (7 Dec: the parent's screen showed جُمَادَى الْأُولَى spilling out of the circle).
+  function fitCe(ce) { ce.style.fontSize = ''; ce.classList.toggle('two', /\s/.test(ce.textContent.trim())); const D = ce.clientWidth, r = document.createRange(); r.selectNodeContents(ce);
+    let f = parseFloat(getComputedStyle(ce).fontSize), n = 0; while (n++ < 30 && f > 14) { const q = r.getBoundingClientRect(); if (q.width <= D * 0.86 && q.height <= D * 0.9 && Math.hypot(q.width, q.height * 0.7) <= D) break; ce.style.fontSize = (f -= 1) + 'px'; } }
   function bloom(g) {
     bg2d(); const { area } = App.gameShell(g); const targets = shuffle(pool()).slice(0, Math.min(6, pool().length)); let ri = 0, miss = 0;
+    const onRs = () => { const c = $('#ce', area); c && fitCe(c); }; window.addEventListener('resize', onRs); App.onLeave(() => window.removeEventListener('resize', onRs));
     function next() {
       if (ri >= targets.length) return App.gameOver(g, starsFor(miss, 1, 4));
       const w = targets[ri++]; const others = distinct(WORDS.filter(x => x.id !== w.id && !x.parts), 4, [w]).slice(1);
@@ -465,7 +470,7 @@ const Games = (() => {
       area.innerHTML = `<div class="gpanel" style="margin-top:auto"><div class="qprompt">${App.noUrdu() ? 'Find its English petal' : 'Find its Urdu and English petals'}<span class="ur">اردو اور انگریزی پنکھڑی تلاش کرو</span></div>
         <div class="bloom${petals.length > 6 ? ' b8' : ''}" id="bl">${petals.map((p, k) => { const a = k / petals.length * Math.PI * 2 - Math.PI / 2, rr = petals.length > 6 ? 37.5 : 35; const tx = p.t === 'u' ? p.w.ur : p.w.en, long = tx.length > (p.t === 'u' ? 7 : 7); return `<div class="pe${long ? ' long' : ''}" data-k="${k}" style="left:${50 + Math.cos(a) * rr}%;top:${50 + Math.sin(a) * rr}%">${p.t === 'u' ? `<span class="ur">${p.w.ur}</span>` : p.w.en}</div>`; }).join('')}<div class="ce" id="ce">${w.ar}</div></div>
         <div class="hint">Flower ${ri} of ${targets.length}</div></div>`;
-      let gotU = App.noUrdu(), gotE = false; App.tap($('#ce', area), () => sayAr(w)); setTimeout(() => sayAr(w), 400);
+      fitCe($('#ce', area)); let gotU = App.noUrdu(), gotE = false; App.tap($('#ce', area), () => sayAr(w)); setTimeout(() => sayAr(w), 400);
       $$('.pe', area).forEach(el => App.tap(el, () => {
         const p = petals[+el.dataset.k]; if (el.classList.contains('u') || el.classList.contains('e') || el.classList.contains('no')) return;
         if (p.w.id === w.id || (p.t === 'u' ? p.w.ur === w.ur : p.w.en === w.en)) { el.classList.add(p.t); Sound.good(); Speak.yes(); if (p.t === 'u') gotU = true; else gotE = true; 
@@ -549,7 +554,7 @@ const Games = (() => {
     if (App.D.bubBg % 2) BG.show('rainbow', { mode: 'home' }); else BG.show('meadow', { mode: 'home', flowers: App.learnedIds(), soft: true }); }
   function planeHit(cx, cy, z = 0) { const rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), W.camera); const p = new T.Vector3(); rc.ray.intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), -z), p); return p; }
   function meadow(gr, sky = 'day') { const g = W.begin(sky, 0.8, 'meadow'); W.awake(true); return { g, cl: dt => SC.ENV.tick(dt) }; }
-  function hud3d(area, html) { area.style.pointerEvents = 'none'; area.innerHTML = html; $$('.gpanel, .target, button', area).forEach(x => x.style.pointerEvents = 'auto'); }
+  function hud3d(area, html) { area.style.pointerEvents = 'none'; area.innerHTML = html; $$('.gpanel', area).forEach(x => x.classList.add('h3')); const sc = area.closest('.scr'); sc && sc.classList.add('g3'); $$('.gpanel, .target, button', area).forEach(x => x.style.pointerEvents = 'auto'); }
   function canvasInput(handlers) { const cv = document.getElementById('bg'); const ev = Object.entries(handlers); ev.forEach(([k, f]) => cv.addEventListener(k, f)); App.onLeave(() => ev.forEach(([k, f]) => cv.removeEventListener(k, f))); }
 
   // ================= 5. CATCH THE WORD =================
@@ -644,13 +649,15 @@ const Games = (() => {
     let row = 0, miss = 0, alive = true, busy = false, stones = [], target = null, ball = { x: 0, y: startY, r: 0 };
     const drawBall = (lift = 0) => { ballEl.style.transform = `translate(${ball.x - RV.ball / 2}px,${ball.y - RV.ball - lift}px) rotate(${ball.r}deg)`; const k = 1 - Math.min(0.45, lift / 160);
       shEl.style.transform = `translate(${ball.x - RV.ball * 0.42}px,${ball.y - 7}px) scale(${k})`; shEl.style.opacity = (0.5 * k).toFixed(2); };
-    // the river moves so the row to choose from sits in the middle of the free space under the panel
-    const camY = y => { const top = ($('.gpanel', area) || area).getBoundingClientRect().bottom + 10, vh = window.innerHeight; return Math.round(top + (vh - top) * 0.36 - y); };
+    // the river moves so the row to choose from sits in the middle of the free space under the panel;
+    // on a short screen (a phone turned sideways, 7 Dec) it moves up just enough to keep the ball, below the row, in sight too
+    const camY = y => { const top = ($('.gpanel', area) || area).getBoundingClientRect().bottom + 10, vh = window.innerHeight;
+      const s = Math.max(top + 40, Math.min(top + (vh - top) * 0.36, vh - 8 - Math.max(0, ball.y - y))); return Math.round(s - y); };
     let focus = rowY(0); const cam = (y, inst) => { focus = y; rw.style.transition = inst ? 'none' : ''; rw.style.transform = `translate3d(0,${camY(y)}px,0)`; };
     const onRs = () => cam(focus, true); window.addEventListener('resize', onRs); App.onLeave(() => window.removeEventListener('resize', onRs));
     function buildRow(k) {
       const ws = App.pickDistinct(words1, PER); target = ws[0]; const order = App.shuffle(ws), n = order.length;
-      const band = Math.min(window.innerWidth - 12, 440), step = band / n;
+      const step = Math.min(440 / n, (window.innerWidth - 8 - RV.stoneW) / Math.max(1, n - 1)); // the end stones stay fully on a narrow screen
       order.forEach((w, i) => {
         const dx = (i - (n - 1) / 2) * step, y = rowY(k) + (i % 2 ? 12 : -10), el = document.createElement('div');
         el.className = 'rv-st pop'; el.style.left = `calc(50% + ${(dx - RV.stoneW / 2).toFixed(1)}px)`; el.style.top = (y - RV.faceY) + 'px'; el.style.animationDelay = (i * 0.09) + 's';
@@ -675,7 +682,7 @@ const Games = (() => {
       if (s.id === target.id) {
         App.vib(20); hop(s.dx, s.y - 2, () => { Sound.good(); Speak.yes(); s.el.classList.add('bob'); ring(s.dx, s.y + 6); const r = s.el.getBoundingClientRect(); App.flyStar(r.left + r.width / 2, r.top, '✓');
           stones.filter(x => x.row === row && x !== s).forEach((x, i) => { setTimeout(() => { x.el.classList.add('sink'); ring(x.dx, x.y + 6); }, i * 90); setTimeout(() => x.el.remove(), 1100); });
-          const go = () => { if (!alive) return; row++; if (row >= ROWS) { cam(goalY + 60); setTimeout(() => hop(0, goalY, finish), 350); } else { $('#pr', area).textContent = `${row + 1} / ${ROWS}`; buildRow(row); cam(rowY(row)); } }; setTimeout(() => alive && Speak.say(sayO(target), go), 700); });
+          const go = () => { if (!alive) return; row++; if (row >= ROWS) { cam(goalY + (window.innerHeight < 520 ? 10 : 60)); setTimeout(() => hop(0, goalY, finish), 350); } else { $('#pr', area).textContent = `${row + 1} / ${ROWS}`; buildRow(row); cam(rowY(row)); } }; setTimeout(() => alive && Speak.say(sayO(target), go), 700); });
       } else { miss++; Sound.splash(); Speak.no(); App.vib([10, 30, 10]); s.el.classList.remove('dip'); void s.el.offsetWidth; s.el.classList.add('dip'); ring(s.dx, s.y + 6); }
     } });
     function finish() { alive = false; Sound.plant(); const gl = $('#rg', rv), cols = ['#F48FB1', '#FFB74D', '#9FA8DA', '#F06292', '#81D4FA', '#CE93D8', '#FFF59D', '#A5D6A7'];

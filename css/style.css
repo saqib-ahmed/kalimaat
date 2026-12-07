@@ -259,6 +259,7 @@ html,body{height:100%;overflow:hidden;background:#2F86E0;font-family:'Baloo 2','
 .bloom .pe.no{opacity:.35;transform:translate(-50%,-50%) scale(.8)}
 .bloom .ce{position:absolute;left:50%;top:50%;width:36%;height:36%;transform:translate(-50%,-50%);border-radius:50%;background:#FFD54F;border:5px solid #FFA000;display:flex;align-items:center;justify-content:center;font-family:'AlQalam','Amiri';font-size:38px;color:#4A2A00;z-index:2;line-height:1.6}
 .bloom.done .ce{animation:spinin 1s}
+.bloom .ce.two{line-height:1.3;text-align:center;padding:0 2px}
 @keyframes spinin{50%{transform:translate(-50%,-50%) scale(1.25) rotate(20deg)}}
 .slots{display:flex;flex-direction:column;gap:10px}
 .slotrow{display:flex;gap:10px;align-items:center;background:#fff;border-radius:20px;padding:6px;border:3px solid #FFE082}
@@ -2038,3 +2039,18 @@ body.thinking .scr .bottom,body.thinking .scr .gwrap,body.thinking .scr .sn-card
 .qw4-c .ar{display:block;font-size:32px;line-height:1.55;color:var(--c)}
 .qw4-c b{display:block;font:800 14px Baloo2,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-height:700px){.qw4-c .ar{font-size:26px}.qw4-r{margin:4px 0}}
+/* 7 Dec: a phone turned sideways (short and wide). The panel of the moving games (catch, bubbles, river hop) is one row:
+   "Hop on the stone for" · picture and meanings · 1 / 7, so the game below gets the height. */
+@media (orientation:landscape) and (max-height:520px){
+  .gpanel.h3{display:flex;align-items:center;gap:12px;padding:6px 16px;width:100%;max-width:700px;margin:0 auto}
+  .gpanel.h3 .hud{display:contents}
+  .gpanel.h3 .hl2{order:0;flex-shrink:0;font-size:17px}
+  .gpanel.h3 #tg{order:1;flex:1;min-width:0}
+  .gpanel.h3 .prog{order:2;flex-shrink:0}
+  .gpanel.h3 .tgt{margin-top:0}
+  .gpanel.h3 .tgt img{width:50px;height:50px;border-radius:13px}
+  .scr.g3{max-width:760px}
+  .gpanel.h3 .mean{flex-wrap:nowrap}
+  .gpanel.h3 .mean .e,.gpanel.h3 .mean .u{white-space:nowrap;min-height:40px}
+  .gpanel.h3 .mean .e{font-size:19px;padding-top:6px;padding-bottom:6px}
+}
