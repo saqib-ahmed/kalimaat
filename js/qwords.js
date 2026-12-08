@@ -18,7 +18,7 @@ const QWords = (() => {
   // Part 2 · 🧩 Little words (js/qwdata2.js, QWDATA2): 13 little words, each 3 steps; Ayah sentences in sets of 8; a Test
   const Q2 = typeof QWDATA2 !== 'undefined' ? QWDATA2 : { lessons: [], sents: [] };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const ax = s => esc(s).replace(/⟨([^⟩]*)⟩/g, '<span class="ar tar">$1</span>');   // ⟨Arabic⟩ inside English or Urdu: the Al Qalam font
+  const ax = s => esc(s).replace(/⟨([^⟩]*)⟩/g, '<span class="ar tar">$1</span>').replace(/ﷺ/g, '<span class="saw">ﷺ</span>');   // ﷺ: the small glyph   // ⟨Arabic⟩ inside English or Urdu: the Al Qalam font
   const sh = a => App.shuffle(a);
   // a: words done in A; ap: next review round; bw / cw: words done in B / C; dq: the key's questions done in this pass;
   // ja: words done in a journey A round that is not finished yet; b, c, d: best stars
@@ -79,7 +79,7 @@ const QWords = (() => {
     done += Q.keys.filter(k => d.d[k.id]).length; all += Q.keys.length; return [done, all]; }
   function page() {
     bg();
-    const [a1, b1] = prog1(), [a2, b2] = P2.prog(), [a3, b3] = P3.prog(), [a4, b4] = P4.prog();
+    const [a1, b1] = prog1(), [a2, b2] = P2.prog(), [a3, b3] = P3.prog(), [a4, b4] = P4.prog(), [a5, b5] = P5.prog(), [a6, b6] = P6.prog();
     const card = (n, em, en, ur, ar, sub, done, all, c) => `<div class="qwpart" data-n="${n}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}">
       <div class="qwp-h"><div class="qwp-em">${em}</div><div class="qwp-t"><div class="qwp-n">PART ${n}</div><div class="qwp-nm">${en}</div><div class="ur">${ur}</div></div>${all && done >= all ? '<b class="qw-ok">✓</b>' : ''}</div>
       <div class="ar qwp-ar" dir="rtl">${ar}</div><div class="qwp-sub">${sub}</div>
@@ -88,9 +88,11 @@ const QWords = (() => {
       <div class="qwparts">${card(1, '📘', 'Words', 'الفاظ', Q.sets.length ? Q.sets[0].w.slice(1, 4).map(w => w[0]).join(' · ') : '', `${Q.sets.reduce((t, s) => t + s.w.length, 0)} words · ${Q.keys.length} keys · 4 activities`, a1, b1, ['#1E78C8', '#E3F0FC', '#0A2F57'])}
         ${Q2.lessons.length ? card(2, '🧩', 'Little words', 'چھوٹے لفظ', Q2.lessons.slice(0, 5).map(l => l.w).join(' · '), `${Q2.lessons.length} little words · ayah sentences · test`, a2, b2, ['#E8743B', '#FFF1E8', '#8A3A12']) : ''}
         ${Q3.lessons.length ? card(3, '🔗', 'Word pairs', 'لفظوں کی جوڑیاں', ['azim', 'rabb', 'kull', 'faaal'].map(id => { const l = Q3.lessons.find(x => x.id === id); return l ? l.head[1] : ''; }).filter(Boolean).join(' · '), `${Q3.lessons.length} word pairs · ayah sentences · test`, a3, b3, ['#7E57C2', '#EFEBFD', '#2B1A5C']) : ''}
-        ${Q4.lessons.length ? card(4, '👤', 'Who &amp; whose', 'کون اور کس کا', ['huwa', 'anta', 'hu', 'ya'].map(id => { const l = Q4.lessons.find(x => x.id === id); return l ? l.w : ''; }).filter(Boolean).join(' · '), `${Q4.lessons.length} lessons · ayah sentences · test`, a4, b4, ['#D84E8A', '#FDEBF3', '#7E1E4A']) : ''}</div>`, 'wide');
+        ${Q4.lessons.length ? card(4, '👤', 'Who &amp; whose', 'کون اور کس کا', ['huwa', 'anta', 'hu', 'ya'].map(id => { const l = Q4.lessons.find(x => x.id === id); return l ? l.w : ''; }).filter(Boolean).join(' · '), `${Q4.lessons.length} lessons · ayah sentences · test`, a4, b4, ['#D84E8A', '#FDEBF3', '#7E1E4A']) : ''}
+        ${Q5.lessons.length ? card(5, '👥', 'They, you all, we', 'وہ سب، تم سب، ہم', ['hum', 'antum', 'nahnu', 'na'].map(id => { const l = Q5.lessons.find(x => x.id === id); return l ? l.w : ''; }).filter(Boolean).join(' · '), `${Q5.lessons.length} lessons · ayah sentences · test`, a5, b5, ['#1E9E7A', '#E2F6EF', '#0B5440']) : ''}
+        ${Q6.lessons.length ? card(6, '✨', 'Special Quran words', 'قرآن کے خاص الفاظ', ['innama', 'laisa', 'bal', 'kalla'].map(id => { const l = Q6.lessons.find(x => x.id === id); return l ? l.w : ''; }).filter(Boolean).join(' · '), `${Q6.lessons.length} lessons · ayah sentences · test`, a6, b6, ['#5C6BC0', '#ECEEFB', '#26306E']) : ''}</div>`, 'wide');
     App.tap($('#back', el), () => App.Nav.back());
-    $$('.qwpart', el).forEach(c => App.tap(c, () => { Sound.pop(); App.Nav.go({ 1: part1, 2: P2.page, 3: P3.page, 4: P4.page }[c.dataset.n], 'qwpart' + c.dataset.n); }));
+    $$('.qwpart', el).forEach(c => App.tap(c, () => { Sound.pop(); App.Nav.go({ 1: part1, 2: P2.page, 3: P3.page, 4: P4.page, 5: P5.page, 6: P6.page }[c.dataset.n], 'qwpart' + c.dataset.n); }));
   }
   function part1() {
     bg();
@@ -518,6 +520,7 @@ const QWords = (() => {
           : q.g ? `<div class="qd-ph ar" dir="rtl">${gap} ${q.g}</div>` : '';
         let body = '', opts = [];
         const lo = q.t === 'm' && q.o.some(o => String(o[0]).length > 30);   // long ayah meanings: smaller on short phones
+        const xl = q.t === 'm' && q.o.some(o => String(o[0]).length > 50);   // very long meanings (Parts 5 and 6): smaller on every phone
         if (q.t === 'm') { opts = sh(q.o.map((o, j) => j)); const long = q.ar.split(' ').length > 3;
           body = `<div class="qd-ph ar${long ? ' qw2-long' : ''}">${q.ar}</div>${ref}<div class="qd-ol">${opts.map(j => `<div class="qd-o" data-j="${j}"><span class="ur">${ax(q.o[j][0])}</span><small>${ax(q.o[j][1])}</small></div>`).join('')}</div>`; }
         else if (q.t === 'p') { opts = sh(q.o.map((o, j) => j));
@@ -525,7 +528,7 @@ const QWords = (() => {
           body = `${meanH}${from}${gapH}
             <div class="opts qd-po${q.o.length === 2 ? ' g2' : ''}${gapH ? '' : ' qw2-po'}">${opts.map(j => `<div class="opt" data-j="${j}"><span class="ar">${q.o[j]}</span></div>`).join('')}</div>`; }
         else body = `${meanH}<div class="qb-ay${q.w.join(' ').length > 44 ? ' long' : ''}" dir="rtl">${q.w.map((t, i) => `<span class="ar qb-t" data-i="${i}">${t}</span>`).join(' ')}</div>${ref}`;
-        area.innerHTML = `<div class="gpanel qw-p qd-p qw2-p${lo ? ' qw2-lo' : ''}"><span class="sp-tag qw-tag">${tag(x)}</span>
+        area.innerHTML = `<div class="gpanel qw-p qd-p qw2-p${lo ? ' qw2-lo' : ''}${xl ? ' qw2-xl' : ''}"><span class="sp-tag qw-tag">${tag(x)}</span>
           <div class="qprompt">${ax(ask[0])}<span class="ur">${ax(ask[1])}</span></div>${body}<div class="qw-tip" id="tip">${tipH}</div></div>`;
         if (q.t === 'p') App.fitIn(area, '.qd-po .opt .ar', 18);
         if (q.t === 'm') App.fitIn(area, '.qd-ph.ar', 24, true);
@@ -582,6 +585,23 @@ const QWords = (() => {
   }
   const P4 = mkPart({ Q: Q4, dk: 'qw4', em: '👤', en: 'Who &amp; whose', ur: 'کون اور کس کا', one: 'Lesson', lem: true, cls: 'qw3 qw4', intro: chart4,
     doneMsg: l => `You know ⟨${l.w}⟩: ${l.en}!`, sentTip: ['Find he, you, I and his, your, my first!', 'پہلے وہ، تم، میں اور اس کا، تیرا، میرا ڈھونڈو!'] });
+  // 👥 Part 5 · They, you all, we · وہ سب، تم سب، ہم and ✨ Part 6 · Special Quran words · قرآن کے خاص الفاظ (the parent's book, Volume 5, 8 Dec).
+  // The parent chose two parts, all sections, the hard phrases "Keep them as in the book" (a few left out, see the project notes), not on the journey.
+  // Data: js/qwdata5.js, js/qwdata6.js (QWDATA5, QWDATA6, made by /home/claude/qw/gen5.py from vol5.py, vol6.py), the same shape as Part 4.
+  // Progress: D.qw5, D.qw6. Part 5 starts with a ☝️ One → 👥 Many chart (QWDATA5.chart); its Many cells open those lessons.
+  const Q5 = typeof QWDATA5 !== 'undefined' ? QWDATA5 : { secs: [], lessons: [], sents: [], chart: [] };
+  const Q6 = typeof QWDATA6 !== 'undefined' ? QWDATA6 : { secs: [], lessons: [], sents: [] };
+  function chart5() {
+    const rows = (Q5.chart || []).filter(r => Q5.lessons.some(l => l.id === r[7]));
+    if (!rows.length) return '';
+    const cell = (ar, en, ur, c, id) => `<div class="qw4-c${id ? ' w' : ' q1'}"${id ? ` data-k="${id}"` : ''} style="--c:${c}"><span class="ar">${ar}</span><b>${en}</b><span class="ur qw5-u">${ur}</span></div>`;
+    return `<div class="qw4-chart qw5-chart"><div class="qw4-h"><b>☝️ One · <span class="ur">ایک</span></b><i class="qw5-a"></i><b class="w">👥 Many · <span class="ur">بہت سے</span></b></div>
+      ${rows.map(([a, e1, u1, b, e2, u2, c, id]) => `<div class="qw4-r">${cell(a, e1, u1, c)}<i class="qw5-a" style="color:${c}">➜</i>${cell(b, e2, u2, c, id)}</div>`).join('')}</div>`;
+  }
+  const P5 = mkPart({ Q: Q5, dk: 'qw5', em: '👥', en: 'They, you all, we', ur: 'وہ سب، تم سب، ہم', one: 'Lesson', lem: true, cls: 'qw3 qw4', intro: chart5,
+    doneMsg: l => `You know ⟨${l.w}⟩: ${l.en}!`, sentTip: ['Find they, you all, we and their, your, our first!', 'پہلے وہ سب، تم سب، ہم اور ان کا، تمہارا، ہمارا ڈھونڈو!'] });
+  const P6 = mkPart({ Q: Q6, dk: 'qw6', em: '✨', en: 'Special Quran words', ur: 'قرآن کے خاص الفاظ', one: 'Lesson', lem: true, cls: 'qw3 qw4',
+    doneMsg: l => `You know ⟨${l.w}⟩: ${l.en}!`, sentTip: ['Find the special word first!', 'پہلے خاص لفظ ڈھونڈو!'] });
   // ---------------- well done ----------------
   function over(kind, id, miss, msg, nextLbl, nextFn, again) {
     if (!document.getElementById('gw')) return;   // the child already left
@@ -613,5 +633,5 @@ const QWords = (() => {
     if (s.k === 'qb') return Object.assign(base, { em: '🔎', en: `Find it in the ayah · ${st.en}`, ur: st.ur });
     return Object.assign(base, { em: '✏️', en: `Marks and letters · ${st.en}`, ur: st.ur });
   }
-  return { page, part1, part2: P2.page, part3: P3.page, part4: P4.page, P2, P3, P4, cards, bindGames, picker, play, track, info, Q, Q2, Q3, Q4 };
+  return { page, part1, part2: P2.page, part3: P3.page, part4: P4.page, part5: P5.page, part6: P6.page, P2, P3, P4, P5, P6, cards, bindGames, picker, play, track, info, Q, Q2, Q3, Q4, Q5, Q6 };
 })();

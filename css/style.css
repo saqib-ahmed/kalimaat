@@ -1982,6 +1982,11 @@ body.thinking .scr .bottom,body.thinking .scr .gwrap,body.thinking .scr .sn-card
 .qw3 .wgrid+.sech{margin-top:16px}
 .qd-ph.qw3-gap{white-space:nowrap}
 .qd-ph.qw3-gap .qd-gap{min-width:70px}
+/* very long ayah meanings (Parts 5 and 6, 8 Dec): smaller on every phone, so the three choices fit */
+.qw2-xl .qd-ph.qw2-long{font-size:28px;line-height:1.65}
+.qw2-xl .qd-ol{gap:6px}
+.qw2-xl .qd-o .ur{font-size:17px;line-height:1.8}
+.qw2-xl .qd-o small{font-size:12px;line-height:1.35}
 /* long ayah meanings on short phones (Parts 2 and 3): the three choices fit without scrolling */
 @media (max-height:700px) and (max-width:899px){
   .qw2-lo .qd-ph.qw2-long{font-size:25px;line-height:1.6}
@@ -2042,6 +2047,13 @@ body.thinking .scr .bottom,body.thinking .scr .gwrap,body.thinking .scr .sn-card
 .qw4-c .ar{display:block;font-size:32px;line-height:1.55;color:var(--c)}
 .qw4-c b{display:block;font:800 14px Baloo2,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-height:700px){.qw4-c .ar{font-size:26px}.qw4-r{margin:4px 0}}
+/* 👥 Part 5: ☝️ One → 👥 Many chart (8 Dec) */
+.qw5-chart{background:#E2F6EF;border-color:#1E9E7A}
+.qw5-chart .qw4-h b{color:#0B5440}
+.qw5-chart .qw4-r{align-items:center}
+.qw5-a{flex:0 0 22px;text-align:center;font:800 20px Baloo2,sans-serif;font-style:normal}
+.qw4-c.q1{cursor:default}
+.qw5-chart .qw4-c b{line-height:1.25}.qw5-chart .qw4-c .qw5-u{display:block;font-size:15px;line-height:2.4;margin-top:-1px}
 /* 7 Dec: a phone turned sideways (short and wide). The panel of the moving games (catch, bubbles, river hop) is one row:
    "Hop on the stone for" · picture and meanings · 1 / 7, so the game below gets the height. */
 @media (orientation:landscape) and (max-height:520px){
