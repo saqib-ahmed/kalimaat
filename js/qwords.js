@@ -400,8 +400,8 @@ const QWords = (() => {
     ['#3FA34D', '#EAF8EC', '#1F5A28'], ['#C99A00', '#FFF8DC', '#5E4600'], ['#0097A7', '#DDF3F6', '#00454D']];
   const axb = s => ax(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>');   // <b> in a rule stays bold
   // the word → the word with what changes it, with what each means
-  const headH = h => `<div class="qr-head" dir="rtl"><div class="qr-c"><span class="ar">${h[0]}</span><span class="ur">${esc(h[2])}</span><small>${esc(h[3])}</small></div>
-    <div class="qr-arr">⬅</div><div class="qr-c on"><span class="ar">${h[1]}</span><span class="ur">${esc(h[4])}</span><small>${esc(h[5])}</small></div></div>`;
+  const headH = h => `<div class="qr-head" dir="rtl"><div class="qr-c"><span class="ar">${h[0]}</span><span class="ur">${ax(h[2])}</span><small>${ax(h[3])}</small></div>
+    <div class="qr-arr">⬅</div><div class="qr-c on"><span class="ar">${h[1]}</span><span class="ur">${ax(h[4])}</span><small>${ax(h[5])}</small></div></div>`;
   function mkPart(P) {
     const QX = P.Q, LB = {}; QX.lessons.forEach(l => LB[l.id] = l);
     const QDX = () => { const D = App.D, d = (D[P.dk] = D[P.dk] || {}); ['s', 'q'].forEach(k => d[k] = d[k] || {}); return d; };
