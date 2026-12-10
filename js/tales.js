@@ -21,6 +21,7 @@ const Tales = (() => {
   const isOpen = (t, lang) => !TALES_LOCK || lang === 'en' || App.unlocked() || !!TD()[key(t, lang)] || missing(t).length === 0;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const enHL = s => esc(s).replace(/\[([^\]]+)\]/g, '<b class="tk">$1</b>');
+  const saw = h => String(h).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');   // 10 Dec: the Prophet's ﷺ stories
   const enPlain = s => s.replace(/[[\]]/g, '');
 
   // a picture (one image, or a few images placed on a stage); its size is known before it loads, so nothing jumps
@@ -63,6 +64,7 @@ const Tales = (() => {
   function cards(lang) {
     const sub = `<span class="tsub">${lang === 'ar' ? 'Arabic · English' : 'English'}</span>`, of = k => inTab(lang).filter(t => secOf(t) === k).map(t => card(t, lang)).join('');
     return `<div class="sech"><b>${lang === 'ar' ? '📗 Arabic stories' : '🔤 English stories'}</b>${sub}</div>${of('own')}
+      <div class="sech"><b>🌙 Prophet ﷺ &amp; Sahabah</b>${sub}</div>${of('islam')}
       <div class="sech"><b>🐾 Animal stories</b>${sub}</div>${of('animal')}
       <div class="sech"><b>📚 School stories</b>${sub}</div>${of('school')}`;
   }
@@ -87,8 +89,8 @@ const Tales = (() => {
       const p = t.pages[i];
       $('#pic', el).innerHTML = pic(p.pic, '', true); if (!first) fade($('#pic', el));
       $('#cap', el).innerHTML = `<div class="tl-tag">Page ${i + 1} of ${n}</div>` + (ar
-        ? `<div class="tl-ar ar">${p.ar.split(' ').map((w, k) => `<span class="tw" data-k="${k}">${w}</span>`).join(' ')}</div><div class="tl-en">${esc(p.en)}</div>`
-        : `<div class="tl-big">${enHL(p.en)}</div>`);
+        ? `<div class="tl-ar ar">${p.ar.split(' ').map((w, k) => `<span class="tw" data-k="${k}">${saw(w)}</span>`).join(' ')}</div><div class="tl-en">${saw(esc(p.en))}</div>`
+        : `<div class="tl-big">${saw(enHL(p.en))}</div>`);
       if (!first) fade($('#cap', el));
       $('#dots', el).innerHTML = t.pages.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('');
       $('#nx', el).innerHTML = i === n - 1 ? '<span class="bl"><b>The end</b></span><span class="ni">✓</span>' : `<span class="bl"><b>Next</b></span><span class="ni">${App.ICON.next}</span>`;
@@ -116,7 +118,7 @@ const Tales = (() => {
     $('#pic', el).innerHTML = q.pic ? pic(q.pic, '', true) : `<div class="tl-end">🎉</div>`;
     $('#dots', el).innerHTML = ''; $('.ctrl', el).style.display = 'none';
     $('#cap', el).innerHTML = `<div class="tl-tag q">${k === 0 ? 'The end! ' : ''}Quick question${t.qs.length > 1 ? ` ${k + 1} of ${t.qs.length}` : ''}</div>
-      ${ar ? `<div class="tl-ar ar">${q.ar}</div><div class="tl-en">${esc(q.en)}</div>` : `<div class="tl-big sm">${esc(q.en)}</div>`}
+      ${ar ? `<div class="tl-ar ar">${saw(q.ar)}</div><div class="tl-en">${saw(esc(q.en))}</div>` : `<div class="tl-big sm">${saw(esc(q.en))}</div>`}
       <div class="tl-opts${opts[0].p ? ' pics' : opts.length === 2 ? '' : ' one'}">${opts.map((o, j) => `<div class="tl-o" data-j="${j}">${o.p ? pic(o.p) : ar && o.ar ? `<span class="ar">${o.ar}</span><small>${esc(o.en)}</small>` : `<b>${esc(o.en)}</b>`}</div>`).join('')}</div>`;
     $('#cap', el).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
     let first = true;
