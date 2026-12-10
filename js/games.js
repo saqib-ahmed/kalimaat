@@ -263,7 +263,7 @@ const Games = (() => {
   // the moment's picture must not show the answer: the parent's "Thank you" picture for شُكْرًا; pictures whose bubble has the
   // Arabic answer (اَلسَّلَامُ عَلَيْكُمْ …) show the drawn scene until an English one comes (2 Dec)
   const BUBBLE_AR = { t_salam: 1, t_wasalam: 1, t_shukran: 1, t_afwan: 1 };
-  const sitPic = id => SC.hasPhoto('sit_' + id) ? SC.thumb('sit_' + id) : SC.thumb(id, BUBBLE_AR[id] ? { scene: true } : null);
+  const sitPic = id => SC.hasPhoto('sit_' + id) ? SC.thumb('sit_' + id) : SC.thumb(id, BUBBLE_AR[id] || (SC.bubble && SC.bubble(id)) ? { scene: true } : null);
   function reply(g) {
     bg2d(); const { area } = App.gameShell(g); const items = shuffle(replyItems()); let round = 0, miss = 0;
     const pairs = items.filter(i => i.kind === 'pair'), situ = items.filter(i => i.kind === 'situ');
