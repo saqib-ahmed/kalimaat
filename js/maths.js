@@ -421,8 +421,66 @@ const Maths = (() => {
     }
     next();
   }
-  // Times race: every right answer drives the car closer to the flag
+  // Times race: every right answer drives the car closer to the flag.
+  // 10 Dec, the parent: "The game you add in Maths section. Please add 1-10 Table multiplication".
+  // Now it opens a page of tables (1 … 10, and all tables mixed). A table's race asks its 10 lines
+  // (3 × 1 … 3 × 10) and fills the table on the screen as he answers. Stars per table in D.best.mrace_<n> (mix: mrace_mix);
+  // D.best.mrace keeps the best of them for the game card. The journey's step still plays the old race (tables 2, 3, 4, 5, 10).
+  const TBC = [['#3F6FD8', '#E7EEFF', '#0E2A6B'], ['#E8743B', '#FFF1E8', '#8A3A12'], ['#1E9E7A', '#E2F6EF', '#0B5440'], ['#D84E8A', '#FDEBF3', '#7E1E4A'], ['#7E57C2', '#EFEBFD', '#2B1A5C'],
+    ['#C9A100', '#FFF8D6', '#5C4800'], ['#0E9BB5', '#E0F6FA', '#0A4652'], ['#D9534F', '#FFE9E3', '#5C1410'], ['#4C9A2A', '#E3F6DA', '#1E4D12'], ['#5C6BC0', '#ECEEFB', '#26306E']];
+  let RACE_ORDER = 'order';                                  // 'order': 1 to 10 · 'mix': the 10 lines mixed up
+  const raceKey = n => 'mrace_' + (n || 'mix');
   function mrace(g) {
+    if (typeof Journey !== 'undefined' && Journey.isAct && Journey.isAct('mg', 'mrace')) return race0(g);
+    bgFlat(); const B = App.D.best;
+    const tile = n => { const c = TBC[n - 1], b = B[raceKey(n)] || 0;
+      return `<div class="mxtb" data-n="${n}" style="--c:${c[0]};--l:${c[1]};--d:${c[2]}">${b ? `<span class="seen">${'⭐'.repeat(b)}</span>` : ''}<div class="tn">${n}</div>
+        <div class="tt"><b>Table of ${n}</b><span class="ur">${L(n)} کا پہاڑا</span><small>${range(1, 4).map(k => n * k).join(' · ')} …</small></div></div>`; };
+    const bm = B[raceKey(0)] || 0;
+    const el = App.screen(`<div class="top">${back()}<div class="chip title-chip">${g.emoji} ${g.en}<span class="urx"> · <span class="ur">${g.ur}</span></span></div><div class="grow"></div>${App.starChip()}</div>
+      <div class="list mxlist mxtbl"><div class="sech"><b>🔢 Which table?</b><span class="ur">کون سا پہاڑا؟</span></div>
+        <div class="mxtbg">${range(1, 10).map(tile).join('')}<div class="mxtb all" data-n="0" style="--c:#5F6B76;--l:#F1F4F7;--d:#26323D">${bm ? `<span class="seen">${'⭐'.repeat(bm)}</span>` : ''}<div class="tn">🎲</div>
+          <div class="tt"><b>All tables mixed</b><span class="ur">سب پہاڑے ملا کر</span><small>1 to 10 · 10 questions</small></div></div></div></div>`, 'wide');
+    App.tap($('#back', el), () => App.Nav.back());
+    $$('.mxtb', el).forEach(t => App.tap(t, () => App.Nav.go(() => race(g, +t.dataset.n), 'mrace')));
+  }
+  // one race: n = 1 … 10 a table, n = 0 all tables mixed
+  function race(g, n) {
+    const area = shell({ ...g, en: n ? `Table of ${n}<span class="urx"> · <span class="ur">${L(n)} کا پہاڑا</span></span>` : `All tables<span class="urx"> · <span class="ur">سب پہاڑے</span></span>` }), N = 10, done = {}; let k = 0, miss = 0;
+    const qs = n ? (RACE_ORDER === 'mix' ? shuffle(range(1, 10)) : range(1, 10)).map(b => [n, b])
+      : (() => { const out = [], seen = {}; while (out.length < N) { const a = rnd(1, 10) === 1 ? 1 : rnd(2, 10), b = rnd(1, 10); if (seen[a + 'x' + b] || seen[b + 'x' + a]) continue; seen[a + 'x' + b] = 1; out.push([a, b]); } return out; })();
+    const line = (b, cur) => `<div class="ln${done[b] ? ' d' : b === cur ? ' c' : ''}" data-b="${b}"><span>${n} ${X} ${b} =</span><b>${done[b] ? n * b : b === cur ? '?' : ''}</b></div>`;
+    const tip = (a, b) => a === 1 ? `1 ${X} ${b}: one ${b}` : a === 10 ? `10 ${X} ${b}: ${b} tens` : b <= 2 ? `${a} ${X} ${b} = ${b === 1 ? a : `${a} + ${a}`}` : `Count in ${a}s: ${range(1, b - 1).map(j => a * j).join(', ')}, …`;
+    function next() {
+      const [a, b] = qs[k], ans = a * b;
+      const wrong = [ans + a, ans - a, ans + 1, ans - 1, a * (b + 1) + 1, ans + 10, ans - 10].filter(v => v > 0 && v !== ans);
+      area.innerHTML = `<div class="gpanel mxrace" style="margin-top:auto"><div class="qprompt">Answer to drive the car to the flag<span class="ur">صحیح جواب دو، گاڑی آگے بڑھے گی</span></div>
+        <div class="mxtrack"><div class="road"></div><img class="car" id="car" src="img/places/car.webp" alt="" style="left:calc((100% - 132px) * ${k / N})"><span class="flag">🏁</span></div>
+        ${n ? `<div class="mxtab" id="tab">${range(1, 10).map(j => line(j, b)).join('')}</div>` : ''}
+        <div class="mxeq">${a} ${X} ${b} = <b class="qm">?</b></div>${optsHTML(shuffle([ans, ...shuffle([...new Set(wrong)]).slice(0, 3)]))}<div class="hint">${k} of ${N}</div></div>`;
+      delete area.dataset.done;
+      onOpts(area, ans, () => { k++; done[b] = 1; Sound.whoosh(); $('#car', area).style.left = `calc((100% - 132px) * ${k / N})`;
+        const l = $(`#tab .ln[data-b="${b}"]`, area); if (l) l.outerHTML = line(b, 0);
+        $('.mxeq', area).innerHTML = `${a} ${X} ${b} = <i>${ans}</i>`;
+        setTimeout(() => k >= N ? tover(g, n, miss) : next(), 1000); },
+        () => { miss++; App.toast(tip(a, b)); });
+    }
+    next();
+  }
+  function tover(g, n, miss) {
+    if (!document.getElementById('gw')) return; // the child already left the game
+    const stars = miss <= 1 ? 3 : miss <= 3 ? 2 : 1, D = App.D, key = raceKey(n);
+    if (stars > (D.best[key] || 0)) D.best[key] = stars; if (stars > (D.best.mrace || 0)) D.best.mrace = stars; App.addStars(stars); App.save(); Sound.win(); W.celebrate(undefined, 120);
+    const all = n ? `<div class="mxtab end">${range(1, 10).map(b => `<div class="ln d"><span>${n} ${X} ${b} =</span><b>${n * b}</b></div>`).join('')}</div>` : '';
+    const m = App.modal(`<div class="big-praise"><div class="e mxcheer">${cheer()}</div>${App.starsRow(stars)}<div class="sub" style="color:#2E7D32;font-weight:700">${n ? `You know the table of ${n}! 🏁` : 'You won the race! 🏁'}</div>${all}</div>
+      <div class="go-col">${n && n < 10 ? `<button class="btn green" id="nx"><span class="bl"><b>Table of ${n + 1}</b><small class="ur">${L(n + 1)} کا پہاڑا</small></span><span class="ni">${App.ICON.next}</span></button>` : ''}
+      <div class="row"><button class="btn white" id="ag">${App.twoLine('Again', 'دوبارہ')}</button><button class="btn mxbtn" id="tb"><span class="bi">🔢</span>${App.twoLine('Tables', 'پہاڑے')}</button></div></div>`);
+    App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => race(g, n), 'mrace'); });
+    if (n && n < 10) App.tap($('#nx', m), () => { App.closeModal(); App.Nav.swap(() => race(g, n + 1), 'mrace'); });
+    App.tap($('#tb', m), () => { App.closeModal(); App.Nav.back(); });
+  }
+  // the journey's race (as before 10 Dec): 8 questions from the tables of 2, 3, 4, 5 and 10
+  function race0(g) {
     const area = shell(g), N = 8; let k = 0, miss = 0;
     function next() {
       const a = pick([2, 3, 4, 5, 10]), b = rnd(1, 10), ans = a * b;
@@ -457,5 +515,5 @@ const Maths = (() => {
     next();
   }
 
-  return { page, path, lesson, game, cards, T, TB, GAMES, options };
+  return { page, path, lesson, game, cards, T, TB, GAMES, options, race, setRaceOrder: o => { RACE_ORDER = o; } };
 })();
