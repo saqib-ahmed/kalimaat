@@ -269,7 +269,7 @@ const Sent = (() => {
         Sound.good(); i++;
         if (i < ks.length) return show();
         const id = r.id + '_' + lang;
-        if (!WD()[id]) { WD()[id] = 1; App.addStars(1); const b = $('#nw', cd).getBoundingClientRect(); App.flyStar(b.left + b.width / 2, b.top); }
+        if (!WD()[id]) { WD()[id] = 1; App.addStars(1); const b = $('#nw', cd).getBoundingClientRect(); App.flyStar(b.left + b.width / 2, b.top, '+1 ⭐'); }
         App.save(); W.celebrate(undefined, 60); cd.classList.remove('writing'); back();
       });
     }

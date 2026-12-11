@@ -180,7 +180,9 @@ const App = (() => {
   let modalEl = null;
   function modal(html) { closeModal(); modalEl = document.createElement('div'); modalEl.className = 'modal'; modalEl.innerHTML = `<div class="card">${sawFix(html)}</div>`; document.body.appendChild(modalEl); return modalEl; }
   function closeModal() { if (modalEl) { modalEl.remove(); modalEl = null; } }
-  function flyStar(x, y, txt = '+1 ⭐') { const f = document.createElement('div'); f.className = 'fly'; f.style.left = x + 'px'; f.style.top = y + 'px'; f.textContent = txt; document.body.appendChild(f); setTimeout(() => f.remove(), 950); }
+  // 11 Dec, the parent: "you are giving reward frequently. not do that". A right answer now shows a flying ✓; only places
+  // that really add a star (try at home, writing a sentence) still fly '+1 ⭐'.
+  function flyStar(x, y, txt = '✓') { const f = document.createElement('div'); f.className = 'fly'; f.style.left = x + 'px'; f.style.top = y + 'px'; f.textContent = txt; document.body.appendChild(f); setTimeout(() => f.remove(), 950); }
   const starChip = () => `<div class="chip star">${ICON.star}<b>${D.stars}</b></div>`;
   const backBtn = (id = 'back', ic = ICON.back) => `<button class="rbtn" id="${id}" aria-label="Back">${ic}</button>`;
   function tap(el, fn) { if (!el) return; el.addEventListener('click', e => { Sound.tap(); fn(e); }); }

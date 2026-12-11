@@ -33,12 +33,16 @@ const Speak = (() => {
   function unthink() { clearInterval(thinkT); const ov = $('#think'); if (ov) ov.classList.remove('on'); document.body.classList.remove('thinking'); }
 
   // ---------------- D: the first-try streak ----------------
+  // 11 Dec, the parent: "you are giving reward frequently. not do that. and in maths table if kid complete 1 table then give
+  // reward". The "5 in a row!" prize popped up in the middle of games (twice in one times table), so the streak is off: no 🔥 pill,
+  // no prize. Garden prizes now come for finishing something (a times table: award() from maths.js). STREAK = true brings it back.
+  const STREAK = false;
   let dirty = false;   // a wrong tap since the last right answer: the next right answer is not "first time"
   const S = () => (D().fire = D().fire || { n: 0 });
-  function no() { const s = S(); if (s.n) { s.n = 0; App.save(); pill(0, true); } dirty = true; think(); }
+  function no() { if (STREAK) { const s = S(); if (s.n) { s.n = 0; App.save(); pill(0, true); } } dirty = true; think(); }
   function yes() {
-    const s = S(); if (dirty) { dirty = false; return; }
-    s.n++; App.save(); pill(s.n);
+    if (dirty) { dirty = false; return; } if (!STREAK) return;
+    const s = S(); s.n++; App.save(); pill(s.n);
     if (s.n % 5 === 0) setTimeout(() => prize(s.n), 700);
   }
   function pill(n, broke) {
@@ -62,10 +66,11 @@ const Speak = (() => {
       <div class="pz-all">${P.slice(-8).map(x => `<span>${x}</span>`).join('')}</div><button class="btn green" id="pzok"><span class="bl"><b>Yay!</b></span></button></div>`;
     document.body.appendChild(ov); App.tap($('#pzok', ov), () => ov.remove()); window.addEventListener('popstate', () => ov.remove(), { once: true });
   }
+  function award() { const P = (D().prizes = D().prizes || []), pz = PRIZES[P.length % PRIZES.length]; P.push(pz[0]); App.save(); return pz; }
   // the prizes on the home page: they float in the sky above the garden (the same size all the time)
   const SPOTS = [[8, 20], [82, 16], [30, 10], [62, 24], [16, 34], [88, 32], [46, 18], [72, 8], [24, 26], [56, 33], [4, 10], [92, 22]];
   function gardenHTML() { const P = D().prizes || []; if (!P.length) return '';
     return `<div class="pz-layer">${P.slice(-SPOTS.length).map((e, i) => `<span style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]}%;animation-delay:${(i * 0.7) % 4}s">${e}</span>`).join('')}</div>`; }
 
-  return { say, think, unthink, no, yes, gardenHTML, mode, micOff };
+  return { say, think, unthink, no, yes, award, gardenHTML, mode, micOff };
 })();

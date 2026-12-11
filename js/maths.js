@@ -471,8 +471,12 @@ const Maths = (() => {
     if (!document.getElementById('gw')) return; // the child already left the game
     const stars = miss <= 1 ? 3 : miss <= 3 ? 2 : 1, D = App.D, key = raceKey(n);
     if (stars > (D.best[key] || 0)) D.best[key] = stars; if (stars > (D.best.mrace || 0)) D.best.mrace = stars; App.addStars(stars); App.save(); Sound.win(); W.celebrate(undefined, 120);
+    // 11 Dec, the parent: "in maths table if kid complete 1 table then give reward". The first time he finishes a table
+    // (1 … 10) he wins a prize for his garden (it floats on the home page). Again gives stars only; all tables mixed gives none.
+    let pz = null; if (n) { const TP = (D.racePz = D.racePz || {}); if (!TP[n] && typeof Speak !== 'undefined' && Speak.award) { TP[n] = 1; pz = Speak.award(); W.celebrate(undefined, 200); } }
+    const prize = pz ? `<div class="mxpz"><span class="e">${pz[0]}</span><span class="t"><b>Table of ${n} done! 🎁</b>You won a ${pz[1]} for your garden!<span class="ur">${L(n)} کا پہاڑا مکمل! باغ کے لیے انعام</span></span></div>` : '';
     const all = n ? `<div class="mxtab end">${range(1, 10).map(b => `<div class="ln d"><span>${n} ${X} ${b} =</span><b>${n * b}</b></div>`).join('')}</div>` : '';
-    const m = App.modal(`<div class="big-praise"><div class="e mxcheer">${cheer()}</div>${App.starsRow(stars)}<div class="sub" style="color:#2E7D32;font-weight:700">${n ? `You know the table of ${n}! 🏁` : 'You won the race! 🏁'}</div>${all}</div>
+    const m = App.modal(`<div class="big-praise"><div class="e mxcheer">${cheer()}</div>${App.starsRow(stars)}<div class="sub" style="color:#2E7D32;font-weight:700">${n ? `You know the table of ${n}! 🏁` : 'You won the race! 🏁'}</div>${prize}${all}</div>
       <div class="go-col">${n && n < 10 ? `<button class="btn green" id="nx"><span class="bl"><b>Table of ${n + 1}</b><small class="ur">${L(n + 1)} کا پہاڑا</small></span><span class="ni">${App.ICON.next}</span></button>` : ''}
       <div class="row"><button class="btn white" id="ag">${App.twoLine('Again', 'دوبارہ')}</button><button class="btn mxbtn" id="tb"><span class="bi">🔢</span>${App.twoLine('Tables', 'پہاڑے')}</button></div></div>`);
     App.tap($('#ag', m), () => { App.closeModal(); App.Nav.swap(() => race(g, n), 'mrace'); });

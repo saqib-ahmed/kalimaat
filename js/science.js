@@ -321,7 +321,7 @@ const Science = (() => {
           <ol class="sci-steps">${h.steps.map((x, j) => `<li><b>${j + 1}</b><span>${esc(x.en)}<span class="ur">${esc(x.ur)}</span></span></li>`).join('')}</ol>
           <button class="btn ${done ? 'white' : 'orange'} sci-did" id="did">${done ? '<span class="bi">✅</span>' + App.twoLine('We did it!', 'ہم نے کر لیا!') : '<span class="bi">⭐</span>' + App.twoLine('We did it!', 'ہم نے کر لیا!')}</button>`;
         App.tap($('#did', el), () => { if (SD().h[l.id]) { Sound.pop(); return; } SD().h[l.id] = 1; App.addStars(1); App.save(); Sound.good(); App.vib(20);
-          const b = $('#did', el), r = b.getBoundingClientRect(); App.flyStar(r.left + r.width / 2, r.top); W.celebrate(undefined, 50);
+          const b = $('#did', el), r = b.getBoundingClientRect(); App.flyStar(r.left + r.width / 2, r.top, '+1 ⭐'); W.celebrate(undefined, 50);
           b.className = 'btn white sci-did'; b.innerHTML = '<span class="bi">✅</span>' + App.twoLine('We did it!', 'ہم نے کر لیا!'); });
         // a very short screen leaves almost no room above the steps: then no picture rather than a tiny one
         const im = $('#pic .tl-img', el); if (im && im.getBoundingClientRect().height < 70) $('#pic', el).innerHTML = '';
