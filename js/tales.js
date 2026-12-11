@@ -37,6 +37,10 @@ const Tales = (() => {
     const Wd = Math.round(100 * p.r), id = 'tw' + (++uid), wy = 100 - (p.water || 0), f = n => n.toFixed(1);
     const one = ([q, x, y, w, o = {}], refl) => { const sz = TALE_SIZES[q] || [1, 1], iw = w * Wd / 100, ih = iw * sz[1] / sz[0], X = x * Wd / 100, Y = 100 - y - ih;
       let tf = ''; if (o.fx) tf += `translate(${f(2 * X + iw)} 0) scale(-1 1) `; if (o.rot) tf += `rotate(${o.rot} ${f(X + iw / 2)} ${f(Y + ih / 2)}) `;
+      // flap: [x %, y %] of the shoulder: the picture is drawn as three layers (far wing, body, near wing) and the wings
+      // turn about the shoulder, the body rising a little on each down-stroke (11 Dec, the mother bird). Rotation only: it never grows.
+      if (o.flap && !refl) { const L = (s, c) => `<image${c ? ` class="${c}"` : ''} href="${src(q + s)}" x="${f(X)}" y="${f(Y)}" width="${f(iw)}" height="${f(ih)}"${c ? ` style="transform-origin:${o.flap[0]}% ${o.flap[1]}%"` : ''}/>`;
+        return `<g${tf ? ` transform="${tf}"` : ''}><g class="tl-bob">${L('_w2', 'tl-wing')}${L('_b')}${L('_w1', 'tl-wing')}</g></g>`; }
       const im = `<image href="${src(q)}" x="${f(X)}" y="${f(Y)}" width="${f(iw)}" height="${f(ih)}"${tf ? ` transform="${tf}"` : ''}/>`;
       return refl ? `<g transform="translate(0 ${f(2 * wy)}) scale(1 -1)">${im}</g>` : im; };
     const items = p.s.map(it => [it, it[4] || {}]);

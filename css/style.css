@@ -996,6 +996,13 @@ body.no-ur .urx{display:none !important}
 .tl-cap .tl-ar{font-size:38px;line-height:2.05;color:#033B2C;padding-top:6px}
 .tl-ar .tw{position:relative;border-radius:10px;cursor:pointer;padding:0 2px;white-space:nowrap}
 .tl-ar .tw.on{background:#FFE9A8;box-shadow:0 0 0 2px #E0B341}
+/* the mother bird flaps her wings (11 Dec): both wings turn about her shoulder, her body lifts a little on each down-stroke */
+.tl-svg .tl-wing{transform-box:fill-box;animation:tlflap .55s ease-in-out infinite alternate}
+.tl-svg .tl-bob{animation:tlbob .55s ease-in-out infinite alternate}
+@keyframes tlflap{from{transform:rotate(-4deg)}to{transform:rotate(30deg)}}
+@keyframes tlbob{from{transform:translateY(.6px)}to{transform:translateY(-1.4px)}}
+.tlc .tl-wing,.tlc .tl-bob{animation:none}
+@media (prefers-reduced-motion:reduce){.tl-svg .tl-wing,.tl-svg .tl-bob{animation:none}}
 .tl-bub{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:2px;background:#0B3A6E;color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:15px;line-height:1;border-radius:11px;padding:6px 10px;white-space:nowrap;direction:ltr;pointer-events:none;z-index:3}
 .tl-bub:after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#0B3A6E}
 .tl-en{font-size:19px;font-weight:700;color:#4A1B04;line-height:1.35}
