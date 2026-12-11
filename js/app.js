@@ -374,7 +374,9 @@ const App = (() => {
       const done = !!D.learned[w0.id] && (!t2 || !!D.learned[t2.id]), open = wordOpen(w0) || (t2 && wordOpen(t2)), cls = done ? 'done' : open ? 'cur' : 'lock';
       html += `<div class="node ${cls} ${pic ? 'pic' : ''}${sn ? ' sn' : ''}${ph ? ' ph' : ''}${t2 ? ' opair' : ''}" data-id="${w.id}" style="left:${pts[i].x}px;top:${pts[i].y}px">${done ? '<span class="badge">✓</span>' : ''}
         ${open ? (pic ? `<img src="${SC.thumb(w.pr || w.id)}" alt="">` : '') + `<div class="ar">${w.ar}</div><div class="m">${w.en}</div>` : pic ? `<img src="${SC.thumb(w.pr || w.id)}" alt=""><div class="m">${w.en}</div><div class="lkb">${ICON.lock}</div>` : `<div class="ar">${w.ar}</div><div class="m">${w.en}</div><div class="lkb">${ICON.lock}</div>`}</div>`; });
-    pathEl.innerHTML = sawFix(`<div style="position:relative;height:${H}px">${html}</div>`);
+    pathEl.innerHTML = sawFix(`<div style="position:relative;height:${H}px">${html}</div>`)
+      + (wd.id === 'num100' && typeof Num100 !== 'undefined' ? Num100.moreHTML() : '');   // 11 Dec: Make 21-99, the chart and the number games under the path
+    if (wd.id === 'num100' && typeof Num100 !== 'undefined') Num100.bind(pathEl);
     const fitTxt = (sel, f, min) => $$(sel, el).forEach(m => { while (m.scrollWidth > m.clientWidth + 1 && f > min) m.style.fontSize = (f -= 0.5) + 'px'; });
     fitTxt('.node.pic:not(.sn) .m', 14, 10); fitTxt('.node:not(.pic) .m', 13, 9); $$('.node:not(.pic) .ar', el).forEach(a => { let f = parseFloat(getComputedStyle(a).fontSize) || 30; while (a.scrollWidth > a.clientWidth + 1 && f > 14) a.style.fontSize = (f -= 1) + 'px'; }); $$('.node.pic:not(.sn) .ar', el).forEach(a => { let f = 27; while (a.scrollWidth > a.clientWidth + 1 && f > 15) a.style.fontSize = (f -= 1) + 'px'; }); // long names (crescent moon) stay on one line inside the box
     $$('.node', el).forEach(n => tap(n, () => { const w = WORD[n.dataset.id]; if (wordOpen(w) || (pairHead(w) === w && wordOpen(WORD[w.opp]))) Nav.go(() => lesson(w.id), 'lesson'); else { Sound.soft(); toast('Learn the glowing word first ✨'); } }));
@@ -478,7 +480,9 @@ const App = (() => {
       else { first = false; o.classList.remove('wrong'); void o.offsetWidth; o.classList.add('wrong'); Sound.soft(); Speak.no(); vib([10, 40, 10]); toast('Try again 🌼'); }
     }));
   }
-  const sameWorldFirst = w => WORLDS[w.w].id === 'talk' ? WORDS.filter(x => x.id !== w.id && x.w === w.w) : w.parts ? WORDS.filter(x => x.id !== w.id && x.parts) : shuffle(WORDS.filter(x => x.id !== w.id && x.w === w.w)).concat(shuffle(WORDS.filter(x => x.w !== w.w)));
+  // 11 Dec: a number 11-100 is asked among other numbers (1-100), so the kid counts the trays and reads the number words
+  const sameWorldFirst = w => WORLDS[w.w].id === 'num100' ? WORDS.filter(x => x.id !== w.id && ['num100', 'numbers'].includes(WORLDS[x.w].id))
+    : WORLDS[w.w].id === 'talk' ? WORDS.filter(x => x.id !== w.id && x.w === w.w) : w.parts ? WORDS.filter(x => x.id !== w.id && x.parts) : shuffle(WORDS.filter(x => x.id !== w.id && x.w === w.w)).concat(shuffle(WORDS.filter(x => x.w !== w.w)));
   function stepQ1(st, w0) { const w = w0 || st.w; W.setShift(0.22); const opts = shuffle(pickDistinct(sameWorldFirst(w), 3, [w]));
     const ph = WORLDS[w.w].id === 'talk';
     if (arOnly()) return choiceStep(st, `<div class="qprompt">${w.parts ? 'Which sentence fits the picture?' : ph ? 'What do we say here?' : 'Which word is this?'}<div class="qpic"><img src="${SC.thumb(w.id, ph && SC.bubble && SC.bubble(w.id) ? { scene: true } : null)}" alt=""></div></div><div class="opts${ph || w.parts ? ' col' : ''}">${opts.map(o => `<div class="opt" data-id="${o.id}"><span class="ar">${o.ar}</span></div>`).join('')}</div>`, id => id === w.id);

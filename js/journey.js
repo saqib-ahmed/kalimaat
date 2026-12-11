@@ -86,7 +86,8 @@ const Journey = (() => {
     const tail = id => { const w = WORD[id]; return w && w.opp && WORD[w.opp] ? w.opp : null; };
     const lvOf = {}; lv.forEach(L => L.words.forEach(id => { lvOf[id] = L.li; const t = tail(id); if (t) lvOf[t] = L.li; }));
     // a word the list above missed still goes in (at the end), so no word is ever left out
-    const miss = WORDS.filter(w => lvOf[w.id] == null && !(w.opp && lvOf[w.opp] != null));
+    // 11 Dec: numbers 11-100 (world num100) are free play only, so the journey leaves them out
+    const miss = WORDS.filter(w => lvOf[w.id] == null && !(w.opp && lvOf[w.opp] != null) && WORLDS[w.w].id !== 'num100');
     if (miss.length) { const L = lv[lv.length - 1]; miss.forEach(w => { L.words.push(w.id); lvOf[w.id] = L.li; }); }
     const order = []; lv.forEach(L => L.words.forEach(id => order.push(id)));
     // a Quran story comes right after the first journey word that belongs to it
@@ -427,7 +428,7 @@ const Journey = (() => {
     sh(a).forEach(w => { if (qs.length < QN && !noPic(w)) qs.push({ w, t: qs.find(q => q.w === w).t === 'm' ? 'p' : 'm' }); });
     sh(a).forEach(w => { if (qs.length < QN && noPic(w) && w.parts && !App.arOnly()) qs.push({ w, t: 'x' }); });   // a sentence: what does it mean?
     const list = sh(qs.slice(0, QN)), n = list.length, need = Math.ceil(n * PASS);
-    const poolFor = w => { const lvw = sh(ws.filter(x => x.id !== w.id)), same = sh(WORDS.filter(x => x.w === w.w && x.id !== w.id)), all = sh(WORDS.filter(x => x.w !== w.w));
+    const poolFor = w => { const lvw = sh(ws.filter(x => x.id !== w.id)), same = sh(WORDS.filter(x => x.w === w.w && x.id !== w.id)), all = sh(WORDS.filter(x => x.w !== w.w && WORLDS[x.w].id !== 'num100'));
       const ok = x => talk(w) ? talk(x) : w.parts ? !!x.parts : !x.parts && !talk(x); return lvw.concat(same, all).filter(ok); };
     let i = 0, right = 0; const res = [];
     bgSoft();

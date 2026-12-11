@@ -33,8 +33,10 @@ const Games = (() => {
   // 7 Dec, everything open for testing (App.unlocked()): a game his learned words can't fill yet is played with all the app's words
   // (useAll is set when such a game starts); a game he can already play keeps his learned words.
   let useAll = false;
-  const LW = () => useAll ? WORDS.slice() : App.learnedWords();
-  const LI = () => useAll ? WORDS.map(w => w.id) : App.learnedIds();
+  // 11 Dec: numbers 11-100 have their own games (js/num100.js), so the word games leave them out
+  const noN = w => w && WORLDS[w.w].id !== 'num100';
+  const LW = () => (useAll ? WORDS.slice() : App.learnedWords()).filter(noN);
+  const LI = () => (useAll ? WORDS.map(w => w.id) : App.learnedIds()).filter(id => noN(WORD[id]));
   // Level 2 sentences are too long for these games. 🗺️ A word game opened by the journey (2 Dec) uses the words of its level and the one before.
   const pool = () => { const all = LW().filter(w => !w.parts), f = typeof Journey !== 'undefined' ? Journey.focus() : null;
     if (f) { const fw = all.filter(w => f.has(w.id)); if (fw.length >= 4) return fw; } return all; };
